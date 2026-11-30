@@ -73,10 +73,11 @@ async function deletePage(i: number) {
   await nextTick();
   const previousField =
     i === 0 ? pageNameFieldRefs.value[0] : pageNameFieldRefs.value[i - 1];
+
   notify(
     "success",
     undefined,
-    `La ${lowerFirst(TYPE_LABEL[props.auditReference || AuditReference.RGAA_4])} ${pageName ? pageName : ""} a bien été supprimée`
+    `${TYPE_LABEL[props.auditReference || AuditReference.RGAA_4]} ${pageName ? pageName : ""} ${props.auditReference == AuditReference.RGAA_4 || props.auditReference === AuditReference.RGAA_5_Web ? "supprimée" : "supprimé"}`
   );
   previousField.inputRef?.focus();
 }

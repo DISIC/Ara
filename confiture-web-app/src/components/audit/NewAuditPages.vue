@@ -89,7 +89,9 @@ const REQUIRED_LABEL = {
         class="fr-btn fr-btn--secondary fr-btn--icon-left fr-icon-add-line fr-px-8w"
         @click="addPage"
       >
-        Ajouter une page
+        <span v-if="auditReference === AuditReference.RGAA_5_Document">Ajouter un document</span>
+        <span v-else-if="auditReference === AuditReference.RGAA_5_Mobile">Ajouter un écran</span>
+        <span v-else>Ajouter une page</span>
       </button>
     </div>
 
