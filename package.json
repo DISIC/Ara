@@ -11,12 +11,9 @@
     "prosemirror-transform": "^1.10.4"
   },
   "devDependencies": {
-    "@antfu/eslint-config": "^5.4.1",
     "axe-core": "^4.12.1",
     "cypress": "^16.1.0",
     "cypress-axe": "^1.7.0",
-    "eslint": "^9.29.0",
-    "eslint-plugin-format": "^1.0.1",
     "lint-staged": "^15.2.0",
     "oxlint": "^1.95.0",
     "oxlint-tsgolint": "^7.0.2009",
@@ -32,8 +29,8 @@
     "pre-commit": "yarn lint-staged"
   },
   "scripts": {
-    "lint": "eslint .",
-    "lint:fix": "eslint --fix .",
+    "lint": "oxlint --type-aware --type-check",
+    "lint:fix": "oxlint --type-aware --type-check --fix",
     "lint:styles": "stylelint confiture-web-app/src/**/*.{css,vue}",
     "lint:styles:fix": "stylelint --fix confiture-web-app/src/**/*.{css,vue}",
     "tests:open": "yarn cypress open",
