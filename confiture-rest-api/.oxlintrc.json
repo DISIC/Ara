@@ -1,0 +1,20 @@
+{
+  "$schema": "../node_modules/oxlint/configuration_schema.json",
+  "plugins": ["eslint", "typescript", "unicorn", "oxc"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn"
+  },
+  "rules": {
+    "typescript/no-extraneous-class": [
+      "error",
+      {
+        // allow nest module classes
+        "allowWithDecorator": true
+      }
+    ]
+  },
+  "env": {
+    "builtin": true
+  }
+}
