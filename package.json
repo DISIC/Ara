@@ -18,6 +18,8 @@
     "eslint": "^9.29.0",
     "eslint-plugin-format": "^1.0.1",
     "lint-staged": "^15.2.0",
+    "oxlint": "^1.95.0",
+    "oxlint-tsgolint": "^7.0.2009",
     "postcss-html": "^1.8.0",
     "prettier": "^3.6.2",
     "simple-git-hooks": "^2.13.0",
