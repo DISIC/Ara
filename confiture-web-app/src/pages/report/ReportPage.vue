@@ -134,15 +134,19 @@ useWrappedFetch(() => report.fetchReport(uniqueId), false);
 watch(
   () => report.data,
   (report) => {
-    if (report) {
-      if (
-        getAuditStatus(report) !== AuditStatus.IN_PROGRESS &&
-        localStorage.getItem("confiture:seen-onboarding") !== "true"
-      ) {
-        onboardingModalRef.value?.show();
-      }
+    if (
+      report &&
+      getAuditStatus(report) !== AuditStatus.IN_PROGRESS &&
+      localStorage.getItem("confiture:seen-onboarding") !== "true"
+    ) {
+      // TODO: clean Onboarding code (improve or delete code)
+      // Onboarding deactivated for the moment
+      // onboardingModalRef.value?.show();
     }
-  }
+  },
+  // Run after DOM update
+  // (as OnboardingModal is rendered under `v-if="report.data"`)
+  { flush: "post" }
 );
 </script>
 
