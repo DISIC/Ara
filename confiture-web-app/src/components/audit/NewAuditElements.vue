@@ -80,7 +80,7 @@ const staticElements = {
     { label: "Formulaires", icon: elementForm, key: "form" },
     { label: "Documentation \n et fonctionnalités d'accessibilité", icon: elementFrame, key: "documentation" },
     { label: "Outils d'édition", icon: elementFrame, key: "tools" },
-    { label: "Services d'assistance", icon: elementFrame, key: "services" },
+    { label: "Authentification et CAPTCHA", icon: elementFrame, key: "authentication" },
     { label: "Communication en temps réel", icon: elementFrame, key: "communication" }
   ],
   [AuditReference.RGAA_5_Document]: [

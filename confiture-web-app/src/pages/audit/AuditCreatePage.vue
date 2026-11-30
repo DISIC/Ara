@@ -103,7 +103,6 @@ interface CreateAuditFormData {
     tools: boolean;
     authentication: boolean;
     communication: boolean;
-    services: boolean;
     links: boolean;
     colors: boolean;
   };
@@ -127,7 +126,6 @@ const audit = ref<CreateAuditFormData>({
     tools: true,
     authentication: true,
     communication: true,
-    services: true,
     links: true,
     colors: true
   },

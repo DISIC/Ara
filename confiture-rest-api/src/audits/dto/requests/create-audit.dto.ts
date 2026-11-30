@@ -87,9 +87,6 @@ export class PageElements {
   communication: boolean;
 
   @IsBoolean()
-  services: boolean;
-
-  @IsBoolean()
   links: boolean;
 
   @IsBoolean()

@@ -159,7 +159,7 @@ const currentProcedureName = procedureName.value;
       />
     </div>
 
-    <h2 class="fr-h4">Échantillon des pages à auditer</h2>
+    <h2 class="fr-h4">Échantillon audité</h2>
     <PagesSample ref="pagesSampleRef" v-model="pages" class="fr-mb-3w" :audit-reference="audit.auditReference" />
 
     <div class="fr-mb-6w add-page-button-wrapper">
