@@ -139,7 +139,9 @@ watch(
       getAuditStatus(report) !== AuditStatus.IN_PROGRESS &&
       localStorage.getItem("confiture:seen-onboarding") !== "true"
     ) {
-      onboardingModalRef.value?.show();
+      // TODO: clean Onboarding code (improve or delete code)
+      // Onboarding deactivated for the moment
+      // onboardingModalRef.value?.show();
     }
   },
   // Run after DOM update
