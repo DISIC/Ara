@@ -334,11 +334,13 @@ const parentCriterium = computed(() => {
       </div>
 
       <template v-if="showTransverseComment && transverseComment">
-
-        <TiptapRenderer
-          :document="transverseComment"
-          class="fr-mt-5w"
-        />
+        <!-- Wrapper required: Tiptap swaps its root element on unmount -->
+        <div>
+          <TiptapRenderer
+            :document="transverseComment"
+            class="fr-mt-5w"
+          />
+        </div>
       </template>
 
       <template
@@ -347,7 +349,7 @@ const parentCriterium = computed(() => {
       >
         <div
           v-for="(notCompliantItem, i) in transverseNotCompliantItems"
-          :key="i"
+          :key="`tranverse-comment-not-compliant-${i}`"
           class="criterium-transverse-notice-separator"
         >
           <p v-if="notCompliantItem.title" class="fr-h3 fr-mt-3v">{{ notCompliantItem.title }}</p>
