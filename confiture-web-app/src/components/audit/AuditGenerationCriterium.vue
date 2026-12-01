@@ -334,7 +334,8 @@ const parentCriterium = computed(() => {
       </div>
 
       <template v-if="showTransverseComment && transverseComment">
-        <div key="transverse-comment">
+        <!-- Wrapper required: Tiptap swaps its root element on unmount -->
+        <div>
           <TiptapRenderer
             :document="transverseComment"
             class="fr-mt-5w"
