@@ -5,7 +5,7 @@ import { EVENTS, slugify } from "../../utils";
 import { StatementsService } from "../statements/statements.service";
 import { CreatePageRequestDto } from "./dto/create-page-request.dto";
 import { PageResponseDto } from "./dto/page-response.dto";
-import { UpdatePagesRequestDto } from "./dto/update-pages-request.dto";
+import { UpdatePageRequestDto } from "./dto/update-pages-request.dto";
 
 export const TRANSVERSE_ELEMENTS_SLUG: string = "elements-transverses";
 
@@ -15,19 +15,34 @@ export class PagesService {
     private readonly prisma: PrismaService,
     private readonly eventEmitter: EventEmitter2,
     private readonly statementsService: StatementsService
-  ) { }
+  ) {}
 
-  async createPage(editUniqueId: string, data: CreatePageRequestDto): Promise<PageResponseDto> {
-    const existingSlugs = (await this.prisma.auditedPage.findMany({
-      where: {
-        auditUniqueId: editUniqueId
-      },
-      select: { slug: true }
-    })).map(el => el.slug);
+  async createPage(
+    editUniqueId: string,
+    data: CreatePageRequestDto
+  ): Promise<PageResponseDto> {
+    const existingSlugs = (
+      await this.prisma.auditedPage.findMany({
+        where: {
+          auditUniqueId: editUniqueId,
+          audit: {
+            isHidden: false
+          }
+        },
+        select: { slug: true }
+      })
+    ).map((el) => el.slug);
     const slug = PagesService.generateUniqueSlug(data.name, existingSlugs);
 
     const page = await this.prisma.auditedPage.create({
-      data: { ...data, slug, order: existingSlugs.length + 1, audit: { connect: { editUniqueId } } }
+      data: {
+        ...data,
+        audit: {
+          connect: { editUniqueId }
+        },
+        slug,
+        order: existingSlugs.length + 1
+      }
     });
 
     await this.statementsService.updateStatementDate(editUniqueId);
@@ -35,15 +50,26 @@ export class PagesService {
     return page;
   }
 
-  async createPages(editUniqueId: string, data: CreatePageRequestDto[]): Promise<PageResponseDto[]> {
-    const existingSlugs = (await this.prisma.auditedPage.findMany({
-      where: {
-        auditUniqueId: editUniqueId
-      },
-      select: { slug: true }
-    })).map(el => el.slug);
+  async createPages(
+    editUniqueId: string,
+    data: CreatePageRequestDto[]
+  ): Promise<PageResponseDto[]> {
+    const existingSlugs = (
+      await this.prisma.auditedPage.findMany({
+        where: {
+          auditUniqueId: editUniqueId,
+          audit: {
+            isHidden: false
+          }
+        },
+        select: { slug: true }
+      })
+    ).map((el) => el.slug);
 
-    const slugs = PagesService.generateManyUniqueSlugs(data.map(x => x.name), existingSlugs);
+    const slugs = PagesService.generateManyUniqueSlugs(
+      data.map((x) => x.name),
+      existingSlugs
+    );
 
     const pages = await this.prisma.auditedPage.createManyAndReturn({
       data: data.map((p, i) => ({
@@ -62,7 +88,10 @@ export class PagesService {
   async getPages(editUniqueId: string): Promise<PageResponseDto[]> {
     return await this.prisma.auditedPage.findMany({
       where: {
-        auditUniqueId: editUniqueId
+        auditUniqueId: editUniqueId,
+        audit: {
+          isHidden: false
+        }
       }
     });
   }
@@ -72,56 +101,66 @@ export class PagesService {
       where: {
         auditUniqueId_slug: {
           auditUniqueId: editUniqueId,
+          audit: {
+            isHidden: false
+          },
           slug
         }
       }
     });
   }
 
-  async updatePages(editUniqueId: string, data: UpdatePagesRequestDto): Promise<PageResponseDto[]> {
+  async updatePages(
+    editUniqueId: string,
+    data: UpdatePageRequestDto[]
+  ): Promise<PageResponseDto[]> {
     return this.prisma.$transaction(async (tx) => {
-      const existingPages = await tx.auditedPage.findMany({
+      // delete pages that are not in data but in existing pages
+      const updatedPageIds = data.filter((p) => p.id).map((p) => p.id!);
+      await tx.auditedPage.deleteMany({
         where: {
-          auditUniqueId: editUniqueId
-        },
-        select: { id: true, slug: true }
+          audit: { editUniqueId, isHidden: false },
+          id: { notIn: updatedPageIds }
+        }
       });
 
-      // delete pages that are not in data but in existing pages
-      const dataIds = data.pages.filter(p => p.id).map(p => p.id);
-      const idsToDelete = existingPages.filter(p => !dataIds.includes(p.id)).map(p => p.id);
-
-      if (idsToDelete.length) {
-        await tx.auditedPage.deleteMany({
-          where: {
-            id: { in: idsToDelete }
-          }
-        });
-      }
+      const pageSlugs = PagesService.generateManyUniqueSlugs(
+        data.map((p) => p.name),
+        []
+      );
 
       // add new pages and update existing ones
-      const upserts = data.pages.map(async (p, i) => {
-        const existingPage = existingPages.find(page => page.id === p.id);
-        const slug = existingPage?.slug ?? PagesService.generateUniqueSlug(p.name, existingPages.map(page => page.slug));
-        return tx.auditedPage.upsert({
-          where: {
-            auditUniqueId_slug: {
-              auditUniqueId: editUniqueId,
-              slug
+      const upserts = data.map(async (p, i) => {
+        const slug = pageSlugs[i];
+        if (p.id) {
+          return tx.auditedPage.update({
+            where: {
+              id: p.id,
+              audit: { editUniqueId, isHidden: false }
+            },
+            data: {
+              name: p.name,
+              url: p.url,
+              slug,
+              order: i
             }
-          },
-          create: {
-            name: p.name,
-            url: p.url,
-            slug: PagesService.generateUniqueSlug(p.name, existingPages.map(page => page.slug)),
-            order: i,
-            auditUniqueId: editUniqueId
-          },
-          update: {
-            ...p,
-            order: i
-          }
-        });
+          });
+        } else {
+          return tx.auditedPage.create({
+            data: {
+              name: p.name,
+              url: p.url,
+              slug,
+              order: i,
+              audit: {
+                connect: {
+                  editUniqueId,
+                  isHidden: false
+                }
+              }
+            }
+          });
+        }
       });
 
       // update audit statement and edition date
@@ -135,11 +174,17 @@ export class PagesService {
     });
   }
 
-  static generateManyUniqueSlugs(pageNames: string[], existingSlugs: string[]): string[] {
+  static generateManyUniqueSlugs(
+    pageNames: string[],
+    existingSlugs: string[]
+  ): string[] {
     const generatedSlugs: string[] = [];
     for (let i = 0; i < pageNames.length; i++) {
       const pageName = pageNames[i];
-      const slug = this.generateUniqueSlug(pageName, [...existingSlugs, ...generatedSlugs]);
+      const slug = this.generateUniqueSlug(pageName, [
+        ...existingSlugs,
+        ...generatedSlugs
+      ]);
       generatedSlugs.push(slug);
     }
     return generatedSlugs;
