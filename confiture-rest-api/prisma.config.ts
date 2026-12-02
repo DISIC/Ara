@@ -6,13 +6,15 @@ if (!process.env.DATABASE_URL) {
 }
 
 export default defineConfig({
-  schema: "prisma/schema.prisma",
+  schema: "prisma/",
   migrations: {
     path: "prisma/migrations",
     // Only allow seeding on dev and review environnments
-    seed: process.env.NODE_ENV !== "production" || process.env.IS_REVIEW_APP === "true"
-      ? "yarn tsx prisma/seed.ts"
-      : undefined
+    seed:
+      process.env.NODE_ENV !== "production" ||
+      process.env.IS_REVIEW_APP === "true"
+        ? "yarn tsx prisma/seed.ts"
+        : undefined
   },
   datasource: {
     // sometimes a DATABASE_URL in not specified

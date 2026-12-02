@@ -5,7 +5,7 @@ model A11yStatement {
   auditId Int   @unique
 
   initiator                String
-  auditorOrganisation      String
+  auditorOrganisation      String?
   procedureUrl             String
   contactEmail             String
   contactFormUrl           String
@@ -28,7 +28,7 @@ model TestEnvironment {
   assistiveTechnology String
   browser             String
 
-  a11YStatement   A11yStatement @relation(fields: [a11yStatementId], references: [id])
+  a11yStatement   A11yStatement @relation(fields: [a11yStatementId], references: [id])
   a11yStatementId Int
 
   @@unique([platform, operatingSystem, assistiveTechnology, browser, a11yStatementId])
