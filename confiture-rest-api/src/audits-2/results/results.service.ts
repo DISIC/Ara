@@ -86,7 +86,6 @@ export class ResultsService {
       }
     });
 
-    // TODO: update publicationDate?
     this.eventEmitter.emit(EVENTS.RESULT_UPDATED, uniqueId);
 
     return result;
@@ -124,7 +123,6 @@ export class ResultsService {
       }
     });
 
-    // TODO: update publicationDate?
     this.eventEmitter.emit(EVENTS.RESULT_UPDATED, uniqueId);
   }
 
