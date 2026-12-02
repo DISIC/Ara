@@ -115,62 +115,52 @@ export class PagesService {
     data: UpdatePageRequestDto[]
   ): Promise<PageResponseDto[]> {
     return this.prisma.$transaction(async (tx) => {
-      const existingPages = await tx.auditedPage.findMany({
+      // delete pages that are not in data but in existing pages
+      const updatedPageIds = data.filter((p) => p.id).map((p) => p.id!);
+      await tx.auditedPage.deleteMany({
         where: {
-          auditUniqueId: editUniqueId,
-          audit: {
-            isHidden: false
-          }
-        },
-        select: { id: true, slug: true }
+          audit: { editUniqueId, isHidden: false },
+          id: { notIn: updatedPageIds }
+        }
       });
 
-      // TODO: make sure to avoid conflicts with pages with same name
-      // delete pages that are not in data but in existing pages
-      const dataIds = data.filter((p) => p.id).map((p) => p.id);
-      const idsToDelete = existingPages
-        .filter((p) => !dataIds.includes(p.id))
-        .map((p) => p.id);
-
-      if (idsToDelete.length) {
-        await tx.auditedPage.deleteMany({
-          where: {
-            id: { in: idsToDelete }
-          }
-        });
-      }
+      const pageSlugs = PagesService.generateManyUniqueSlugs(
+        data.map((p) => p.name),
+        []
+      );
 
       // add new pages and update existing ones
       const upserts = data.map(async (p, i) => {
-        const existingPage = existingPages.find((page) => page.id === p.id);
-        const slug =
-          existingPage?.slug ??
-          PagesService.generateUniqueSlug(
-            p.name,
-            existingPages.map((page) => page.slug)
-          );
-        return tx.auditedPage.upsert({
-          where: {
-            auditUniqueId_slug: {
-              auditUniqueId: editUniqueId,
-              slug
+        const slug = pageSlugs[i];
+        if (p.id) {
+          return tx.auditedPage.update({
+            where: {
+              id: p.id,
+              audit: { editUniqueId, isHidden: false }
+            },
+            data: {
+              name: p.name,
+              url: p.url,
+              slug,
+              order: i
             }
-          },
-          create: {
-            name: p.name,
-            url: p.url,
-            slug: PagesService.generateUniqueSlug(
-              p.name,
-              existingPages.map((page) => page.slug)
-            ),
-            order: i,
-            auditUniqueId: editUniqueId
-          },
-          update: {
-            ...p,
-            order: i
-          }
-        });
+          });
+        } else {
+          return tx.auditedPage.create({
+            data: {
+              name: p.name,
+              url: p.url,
+              slug,
+              order: i,
+              audit: {
+                connect: {
+                  editUniqueId,
+                  isHidden: false
+                }
+              }
+            }
+          });
+        }
       });
 
       // update audit statement and edition date

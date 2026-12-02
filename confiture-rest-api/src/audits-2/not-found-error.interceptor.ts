@@ -14,7 +14,11 @@ export class NotFoundErrorInterceptor implements NestInterceptor {
   intercept(_context: ExecutionContext, next: CallHandler): Observable<any> {
     return next.handle().pipe(
       catchError((err) => {
-        if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2025") {
+        console.log("ausie tnaisuetnr ist r", err);
+        if (
+          err instanceof Prisma.PrismaClientKnownRequestError &&
+          err.code === "P2025"
+        ) {
           throw new NotFoundException();
         }
         throw err;
