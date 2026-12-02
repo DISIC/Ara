@@ -20,9 +20,6 @@ export class ResultResponseDto {
 
   @Expose()
   criterium: number;
-
-  @Expose()
-  pageId: number;
 }
 
 class ExampleImageFileDto {

@@ -3,7 +3,7 @@ import { EventEmitter2 } from "@nestjs/event-emitter";
 import { AuditType, CriterionResultStatus } from "../../generated/prisma/enums";
 import { PrismaService } from "../../prisma.service";
 import { EVENTS } from "../../utils";
-import { CRITERIA_BY_AUDIT_TYPE } from "./criteria";
+import { CRITERIA, CRITERIA_BY_AUDIT_TYPE } from "./criteria";
 import { ResultResponseDto } from "./dto/result-response.dto";
 import { UpdateResultRequestDto } from "./dto/update-result-request.dto";
 import { UpdateResultsRequestDto } from "./dto/update-results-request.dto";
@@ -23,7 +23,6 @@ export class ResultsService {
     uniqueId: string,
     slug: string
   ): Promise<ResultResponseDto[]> {
-    // TODO: return placeholder results
     const audit = await this.prisma.audit.findUniqueOrThrow({
       where: {
         editUniqueId: uniqueId,
@@ -46,7 +45,7 @@ export class ResultsService {
       })
       .results({ include: { exampleImages: true } });
 
-    return ResultsService.filterResults(results, audit.auditType);
+    return ResultsService.getResultsWithPlaceholders(results, audit.auditType);
   }
 
   async updateResult(
@@ -68,7 +67,7 @@ export class ResultsService {
       }
     });
 
-    const result = await this.prisma.criterionResult.update({
+    const result = await this.prisma.criterionResult.upsert({
       where: {
         pageId_topic_criterium: {
           pageId: page.id,
@@ -76,7 +75,15 @@ export class ResultsService {
           criterium: criterion
         }
       },
-      data: {
+      create: {
+        criterium: criterion,
+        topic,
+        page: { connect: { id: page.id } },
+        status: data.status,
+        compliantComment: data.compliantComment,
+        notApplicableComment: data.notApplicableComment
+      },
+      update: {
         status: data.status,
         compliantComment: data.compliantComment,
         notApplicableComment: data.notApplicableComment
@@ -118,7 +125,17 @@ export class ResultsService {
               topic: dto.topic,
               criterium: dto.criterion
             }
-          }))
+          })),
+          createMany: {
+            data: data.map((dto) => ({
+              criterium: dto.criterion,
+              topic: dto.topic,
+              status: dto.status,
+              compliantComment: dto.compliantComment,
+              notApplicableComment: dto.notApplicableComment
+            })),
+            skipDuplicates: true
+          }
         }
       }
     });
@@ -130,24 +147,32 @@ export class ResultsService {
   // Utility methods
   //
 
-  /** Set status of results to APPLICABLE if in given topics */
+  /** Set status of results to NOT_APPLICABLE if in given topics */
   async prefillNotApplicableTopics(
     uniqueId: string,
     notApplicableTopics: number[]
   ): Promise<void> {
-    await this.prisma.criterionResult.updateMany({
+    const pages = await this.prisma.auditedPage.findMany({
       where: {
-        page: {
-          OR: [
-            { audit: { editUniqueId: uniqueId } },
-            { auditTransverse: { editUniqueId: uniqueId } }
-          ]
-        },
-        topic: { in: notApplicableTopics }
+        OR: [
+          { audit: { editUniqueId: uniqueId } },
+          { auditTransverse: { editUniqueId: uniqueId } }
+        ]
       },
-      data: {
-        status: CriterionResultStatus.NOT_APPLICABLE
-      }
+      select: { id: true }
+    });
+
+    await this.prisma.criterionResult.createMany({
+      data: pages.flatMap((page) =>
+        CRITERIA.filter(({ topic }) => notApplicableTopics.includes(topic)).map(
+          ({ criterium, topic }) => ({
+            pageId: page.id,
+            topic,
+            criterium,
+            status: CriterionResultStatus.NOT_APPLICABLE
+          })
+        )
+      )
     });
   }
 
@@ -178,15 +203,44 @@ export class ResultsService {
     return testedCount === expectedCount;
   }
 
-  /** Filter given results depending on audit type. */
-  static filterResults<R extends { topic: number; criterium: number }>(
-    results: R[],
+  /**
+   * Returns an array of results so that even if some are missing in the
+   * database, we get all 106 criteria in the result array
+   * (or 25, or 50, depending on the audit type).
+   *
+   * For example, if we have only 3 results in db :
+   * ```
+   * [r1, r2, r4] -> [r1, r2, r3 (filler), r4, r5 (filler), ..., r106 (filler)]
+   * ```
+   */
+  static getResultsWithPlaceholders(
+    existingResults: ResultResponseDto[],
     auditType: AuditType
-  ): R[] {
-    return results.filter((r) =>
-      CRITERIA_BY_AUDIT_TYPE[auditType].some(
-        (c) => c.topic === r.topic && c.criterium === r.criterium
-      )
-    );
+  ): ResultResponseDto[] {
+    return CRITERIA_BY_AUDIT_TYPE[auditType].map((criterion) => {
+      const existingResult = existingResults.find(
+        (result) =>
+          result.topic === criterion.topic &&
+          result.criterium == criterion.criterium
+      );
+
+      // return real result
+      if (existingResult) {
+        return existingResult;
+      }
+
+      // return placeholder result
+      return {
+        status: CriterionResultStatus.NOT_TESTED,
+        compliantComment: null,
+        notApplicableComment: null,
+        exampleImages: [],
+
+        notCompliantItems: [],
+
+        topic: criterion.topic,
+        criterium: criterion.criterium
+      };
+    });
   }
 }

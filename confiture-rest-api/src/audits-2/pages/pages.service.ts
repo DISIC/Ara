@@ -2,7 +2,6 @@ import { Injectable } from "@nestjs/common";
 import { EventEmitter2 } from "@nestjs/event-emitter";
 import { PrismaService } from "../../prisma.service";
 import { EVENTS, slugify } from "../../utils";
-import { CRITERIA } from "../results/criteria";
 import { StatementsService } from "../statements/statements.service";
 import { CreatePageRequestDto } from "./dto/create-page-request.dto";
 import { PageResponseDto } from "./dto/page-response.dto";
@@ -42,17 +41,7 @@ export class PagesService {
           connect: { editUniqueId }
         },
         slug,
-        order: existingSlugs.length + 1,
-
-        // TODO: make database migration to create results for every existing pages
-        results: {
-          createMany: {
-            data: CRITERIA.map((c) => ({
-              criterium: c.criterium,
-              topic: c.topic
-            }))
-          }
-        }
+        order: existingSlugs.length + 1
       }
     });
 
@@ -89,18 +78,6 @@ export class PagesService {
         order: i,
         auditUniqueId: editUniqueId
       }))
-    });
-
-    // TODO: make database migration to create results for every existing pages
-    // create results for each page in audit
-    await this.prisma.criterionResult.createMany({
-      data: pages.flatMap((p) =>
-        CRITERIA.map((c) => ({
-          pageId: p.id,
-          topic: c.topic,
-          criterium: c.criterium
-        }))
-      )
     });
 
     await this.statementsService.updateStatementDate(editUniqueId);
