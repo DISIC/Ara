@@ -1,10 +1,10 @@
 import { Injectable } from "@nestjs/common";
 import { EventEmitter2, OnEvent } from "@nestjs/event-emitter";
-import { isEqual, omit, setWith } from "lodash";
+import { omit, setWith } from "lodash";
 import { nanoid } from "nanoid";
 import { AuthService } from "../../auth/auth.service";
 import { FileStorageService } from "../../file-storage/file-storage.service";
-import { Prisma, User } from "../../generated/prisma/client";
+import { Audit, Prisma, User } from "../../generated/prisma/client";
 import { PrismaService } from "../../prisma.service";
 import { EVENTS } from "../../utils";
 import { PagesService, TRANSVERSE_ELEMENTS_SLUG } from "../pages/pages.service";
@@ -145,17 +145,8 @@ export class AuditsService {
       await this.statementsService.resetAuditorOrganisation(editUniqueId);
     }
 
-    // update audit edition date only if:
-    // - it has a `publicationDate`
-    // - transvereElements or type changed
-    if (
-      audit.publicationDate &&
-      (previousAudit.auditType !== audit.auditType ||
-        !isEqual(previousAudit.transverseElements, audit.transverseElements))
-    ) {
-      const newDates = await this.updateAuditEditDate(editUniqueId);
-      Object.assign(audit, newDates);
-    }
+    // Update audit edition date
+    audit.editionDate = await this.updateAuditEditDate(editUniqueId);
 
     // Update statement date when `procedureName` change
     if (previousAudit.procedureName !== audit.procedureName) {
@@ -561,62 +552,43 @@ export class AuditsService {
     return !!audit;
   }
 
+  /** Update an audit publication date, only when it has no publicationDate yet. */
+  private async updateAuditPublicationDate(uniqueId: string): Promise<void> {
+    await this.prisma.audit.updateMany({
+      where: {
+        editUniqueId: uniqueId,
+        publicationDate: null
+      },
+      data: {
+        publicationDate: new Date()
+      }
+    });
+  }
+
   /**
-   * Erase an audit publicationDate & editionDate, only if the audit is no longer marked
-   * as completed after having been completed or
-   * Update an audit editionDate, only when it has a publication date.
-   * @returns the new publication and edition dates if they are updated, undefined otherwise
+   * Update an audit editionDate, only when it has a publicationDate.
+   * @returns the new edition date
    */
   private async updateAuditEditDate(
     uniqueId: string
-  ): Promise<
-    { publicationDate: Date | null; editionDate: Date | null } | undefined
-  > {
-    const [audit, auditIsComplete] = await Promise.all([
-      this.prisma.audit.findUniqueOrThrow({
-        where: {
-          editUniqueId: uniqueId
-        },
-        select: {
-          publicationDate: true
-        }
-      }),
-      this.resultsService.isAuditComplete(uniqueId)
-    ]);
+  ): Promise<Audit["editionDate"]> {
+    const [audit] = await this.prisma.audit.updateManyAndReturn({
+      where: {
+        editUniqueId: uniqueId,
+        publicationDate: { not: null }
+      },
+      data: { editionDate: new Date() },
+      select: {
+        editionDate: true
+      }
+    });
 
-    if (audit.publicationDate && !auditIsComplete) {
-      return this.prisma.audit.update({
-        where: { editUniqueId: uniqueId },
-        data: { publicationDate: null, editionDate: null },
-        select: {
-          publicationDate: true,
-          editionDate: true
-        }
-      });
-    }
-
-    if (audit.publicationDate) {
-      return this.prisma.audit.update({
-        where: { editUniqueId: uniqueId },
-        data: { editionDate: new Date() },
-        select: {
-          publicationDate: true,
-          editionDate: true
-        }
-      });
-    }
+    return audit?.editionDate ?? null;
   }
 
   @OnEvent(EVENTS.PAGES_UPDATED)
   async onPagesUpdated(uniqueId: string): Promise<void> {
-    const audit = await this.prisma.audit.findFirstOrThrow({
-      where: { editUniqueId: uniqueId },
-      select: { publicationDate: true }
-    });
-
-    if (audit.publicationDate) {
-      await this.updateAuditEditDate(uniqueId);
-    }
+    await this.updateAuditEditDate(uniqueId);
   }
 
   @OnEvent(EVENTS.NOTES_UPDATED)
@@ -627,5 +599,9 @@ export class AuditsService {
   @OnEvent(EVENTS.RESULT_UPDATED)
   async onResultUpdated(uniqueId: string): Promise<void> {
     await this.updateAuditEditDate(uniqueId);
+
+    if (await this.resultsService.isAuditComplete(uniqueId)) {
+      await this.updateAuditPublicationDate(uniqueId);
+    }
   }
 }
