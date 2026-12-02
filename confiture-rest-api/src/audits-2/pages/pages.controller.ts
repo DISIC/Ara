@@ -1,11 +1,22 @@
 import { AuthorizationService } from "@nestjs/authorization";
-import { Post, Controller, Get, Body, Param, ClassSerializerInterceptor, SerializeOptions, UseInterceptors, Put } from "@nestjs/common";
+import {
+  Body,
+  ClassSerializerInterceptor,
+  Controller,
+  Get,
+  Param,
+  ParseArrayPipe,
+  Post,
+  Put,
+  SerializeOptions,
+  UseInterceptors
+} from "@nestjs/common";
 import { User as CurrentUser } from "../../auth/user.decorator";
 import { User } from "../../generated/prisma/client";
 import { AuditPolicy } from "../audits/audit.policy";
 import { CreatePageRequestDto } from "./dto/create-page-request.dto";
 import { PageResponseDto } from "./dto/page-response.dto";
-import { UpdatePagesRequestDto } from "./dto/update-pages-request.dto";
+import { UpdatePageRequestDto } from "./dto/update-pages-request.dto";
 import { PagesService } from "./pages.service";
 
 @UseInterceptors(ClassSerializerInterceptor)
@@ -49,7 +60,8 @@ export class PagesController {
   @Put()
   async updatePages(
     @Param("uniqueId") uniqueId: string,
-    @Body() body: UpdatePagesRequestDto,
+    @Body(new ParseArrayPipe({ items: UpdatePageRequestDto }))
+    body: UpdatePageRequestDto[],
     @CurrentUser() user: User | null
   ): Promise<PageResponseDto[]> {
     await this.authorizationService.authorize(AuditPolicy, "update", user);

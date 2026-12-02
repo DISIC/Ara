@@ -6,7 +6,7 @@ import { CRITERIA } from "../results/criteria";
 import { StatementsService } from "../statements/statements.service";
 import { CreatePageRequestDto } from "./dto/create-page-request.dto";
 import { PageResponseDto } from "./dto/page-response.dto";
-import { UpdatePagesRequestDto } from "./dto/update-pages-request.dto";
+import { UpdatePageRequestDto } from "./dto/update-pages-request.dto";
 
 export const TRANSVERSE_ELEMENTS_SLUG: string = "elements-transverses";
 
@@ -135,7 +135,7 @@ export class PagesService {
 
   async updatePages(
     editUniqueId: string,
-    data: UpdatePagesRequestDto
+    data: UpdatePageRequestDto[]
   ): Promise<PageResponseDto[]> {
     return this.prisma.$transaction(async (tx) => {
       const existingPages = await tx.auditedPage.findMany({
@@ -150,7 +150,7 @@ export class PagesService {
 
       // TODO: make sure to avoid conflicts with pages with same name
       // delete pages that are not in data but in existing pages
-      const dataIds = data.pages.filter((p) => p.id).map((p) => p.id);
+      const dataIds = data.filter((p) => p.id).map((p) => p.id);
       const idsToDelete = existingPages
         .filter((p) => !dataIds.includes(p.id))
         .map((p) => p.id);
@@ -164,7 +164,7 @@ export class PagesService {
       }
 
       // add new pages and update existing ones
-      const upserts = data.pages.map(async (p, i) => {
+      const upserts = data.map(async (p, i) => {
         const existingPage = existingPages.find((page) => page.id === p.id);
         const slug =
           existingPage?.slug ??
