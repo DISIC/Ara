@@ -12,9 +12,9 @@ import { SummaryCardThemes } from "../../components/SummaryCard.vue";
 import BackLink from "../../components/ui/BackLink.vue";
 import { useAuditStats } from "../../composables/useAuditStats";
 import { useWrappedFetch } from "../../composables/useWrappedFetch";
-import rgaa from "../../criteres.json";
 import { CRITERIA_BY_AUDIT_TYPE } from "../../criteria";
 import { REFERENTIAL, StaticTabLabel } from "../../enums";
+import { getTopicNumber, RGAA_TOPICS } from "../../rgaa";
 import {
   useAccountStore,
   useAuditStore,
@@ -67,19 +67,21 @@ const topics = computed(() => {
   }
 
   return (
-    rgaa.topics
+    RGAA_TOPICS
       // hide topics not present in audit type
       .filter((topic) => {
         return CRITERIA_BY_AUDIT_TYPE[auditStore.currentAudit!.auditType!].find(
-          (criterium) => criterium.topic === topic.number
+          (criterium) => criterium.topic === getTopicNumber(topic)
         );
       })
       .map((topic) => {
+        const topicNumber = getTopicNumber(topic);
+
         // Every results for the current topic
         const relevantResults =
           resultsStore.allResults?.filter(
             (result) =>
-              result.topic === topic.number &&
+              result.topic === topicNumber &&
               result.pageId !==
                 auditStore.currentAudit?.transverseElementsPage.id
           ) ?? [];
@@ -94,8 +96,8 @@ const topics = computed(() => {
           ).length ?? 0;
 
         return {
-          title: topic.topic,
-          number: topic.number,
+          title: topic.title,
+          number: topicNumber,
           value: Math.floor((testedCount / relevantCount) * 100)
         };
       })

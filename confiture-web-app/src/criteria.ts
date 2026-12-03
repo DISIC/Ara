@@ -1,4 +1,4 @@
-import rgaa from "./criteres.json";
+import { getCriteriumNumber, getTopicNumber, RGAA_TOPICS } from "./rgaa";
 import { AuditType } from "./types";
 
 interface CriteriumId {
@@ -6,10 +6,10 @@ interface CriteriumId {
   criterium: number;
 }
 
-export const CRITERIA = rgaa.topics.flatMap((topic) =>
+export const CRITERIA: CriteriumId[] = RGAA_TOPICS.flatMap((topic) =>
   topic.criteria.map((c) => ({
-    topic: topic.number,
-    criterium: c.criterium.number
+    topic: getTopicNumber(topic),
+    criterium: getCriteriumNumber(c)
   }))
 );
 

@@ -1,6 +1,6 @@
 import { groupBy, mapValues, sortBy } from "lodash-es";
 
-import rgaa from "../../criteres.json";
+import { findTopic } from "../../rgaa";
 import { ReportStoreState } from "../../store";
 import {
   AuditReport,
@@ -85,5 +85,5 @@ function getPage(report: ReportStoreState, pageId: number | string) {
 }
 
 function getTopicName(topicNumber: number) {
-  return rgaa.topics.find((t) => t.number === topicNumber)?.topic;
+  return findTopic(topicNumber)?.title;
 }

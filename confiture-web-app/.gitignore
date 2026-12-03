@@ -32,6 +32,5 @@ coverage
 .env
 
 accessibilite.numerique.gouv.fr
-src/methodologies.json
-src/criteres.json
+data
 src/types/confiture-api.ts

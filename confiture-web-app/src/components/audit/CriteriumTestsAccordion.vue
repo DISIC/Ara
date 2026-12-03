@@ -1,53 +1,42 @@
 <script setup lang="ts">
 import { marked } from "marked";
 
-import methodologies from "../../methodologies.json";
-import { pluralize } from "../../utils";
+import methodologies from "../../../data/methodologies-RGAA4.json";
+import { RgaaCriterion } from "../../rgaa";
 import CriteriumAppendix from "./CriteriumAppendix.vue";
 import LazyAccordion from "./LazyAccordion.vue";
 
 const props = defineProps<{
-  topicNumber: number;
-  // FIXME: type things
-  criterium: any;
+  criterium: RgaaCriterion;
 }>();
 
-const testsHtml = Object.values(
-  props.criterium.tests as Record<string, string | string[]>
-).map((test) =>
+const testsHtml = props.criterium.tests.map((test) =>
   marked.parse(
-    Array.isArray(test)
-      ? test.map((line, i) => (i === 0 ? line : `- ${line}`)).join("\n")
-      : test
+    [test.title, ...(test.conditions ?? []).map((c) => `- ${c}`)].join("\n")
   )
 );
 
-const methodologiesHtml = Object.values(
-  props.criterium.tests as Record<string, string | string[]>
-).map((_, i) => {
-  const key = `${props.topicNumber}.${props.criterium.number}.${
-    i + 1
-  }` as string;
-  return marked.parse((methodologies as Record<string, string>)[key]);
-});
+const methodologiesHtml = props.criterium.tests.map((test) =>
+  marked.parse(
+    (methodologies as Record<string, string | undefined>)[test.number] ?? ""
+  )
+);
 </script>
 
 <template>
   <LazyAccordion
-    :title="`Tests et références du critère ${topicNumber}.${criterium.number}`"
+    :title="`Tests et références du critère ${criterium.number}`"
     disclose-color="var(--background-default-grey)"
   >
-    <template v-for="(test, i) in testsHtml" :key="i">
+    <template v-for="(test, i) in criterium.tests" :key="test.number">
       <div class="criterium-test">
-        <strong>{{ topicNumber }}.{{ criterium.number }}.{{ i + 1 }}</strong>
-        <div v-html="test" />
+        <strong>{{ test.number }}</strong>
+        <div v-html="testsHtml[i]" />
       </div>
 
       <LazyAccordion
-        :title="`Méthodologie du test ${topicNumber}.${criterium.number}.${
-          i + 1
-        }`"
-        :class="{ 'fr-mb-4w': i !== testsHtml.length - 1 }"
+        :title="`Méthodologie du test ${test.number}`"
+        :class="{ 'fr-mb-4w': i !== criterium.tests.length - 1 }"
       >
         <div class="criterium-test-methodology" v-html="methodologiesHtml[i]" />
       </LazyAccordion>
@@ -55,28 +44,18 @@ const methodologiesHtml = Object.values(
 
     <!-- Particular cases -->
     <CriteriumAppendix
-      v-if="criterium.particularCases?.length"
-      :title="
-        pluralize(
-          'Cas particulier',
-          'Cas particuliers',
-          criterium.particularCases.length
-        )
-      "
-      :appendices="criterium.particularCases"
+      v-if="criterium.appendix?.particularCases"
+      singular-title="Cas particulier"
+      plural-title="Cas particuliers"
+      :markdown="criterium.appendix.particularCases"
     />
 
     <!-- Technical notes -->
     <CriteriumAppendix
-      v-if="criterium.technicalNote?.length"
-      :title="
-        pluralize(
-          'Note technique',
-          'Notes techniques',
-          criterium.technicalNote.length
-        )
-      "
-      :appendices="criterium.technicalNote"
+      v-if="criterium.appendix?.technicalNotes"
+      singular-title="Note technique"
+      plural-title="Notes techniques"
+      :markdown="criterium.appendix.technicalNotes"
     />
   </LazyAccordion>
 </template>

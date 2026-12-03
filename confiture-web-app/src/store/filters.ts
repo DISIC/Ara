@@ -1,10 +1,28 @@
 import { defineStore } from "pinia";
 
-import rgaa from "../criteres.json";
 import { CRITERIA_BY_AUDIT_TYPE } from "../criteria";
+import {
+  getCriteriumNumber,
+  getTopicNumber,
+  RGAA_TOPICS,
+  RgaaCriterion,
+  RgaaTopic
+} from "../rgaa";
 import { AuditType, CriteriumResultStatus } from "../types";
 import { useAuditStore } from "./audit";
 import { useResultsStore } from "./results";
+
+export interface FilteredCriterion extends RgaaCriterion {
+  /** ex: 12 for criterion "1.12" */
+  criteriumNumber: number;
+  status?: CriteriumResultStatus;
+}
+
+export interface FilteredTopic extends Omit<RgaaTopic, "criteria"> {
+  /** ex: 1 for topic "1" */
+  topicNumber: number;
+  criteria: FilteredCriterion[];
+}
 
 interface FiltersStoreState {
   search: string;
@@ -24,12 +42,31 @@ export const useFiltersStore = defineStore("filters", {
   }),
   getters: {
     /** Filter topics by topic name and by search. */
-    filteredTopics() {
+    filteredTopics(): FilteredTopic[] {
       const resultStore = useResultsStore();
       const auditStore = useAuditStore();
       const auditType = auditStore.currentAudit?.auditType ?? AuditType.FULL;
+      const search = this.search.toLowerCase();
 
-      let filteredTopics = rgaa.topics as any[];
+      // Add numeric topic/criterium ids (used by audit results) and status
+      let filteredTopics: FilteredTopic[] = RGAA_TOPICS.map((t) => {
+        const topicNumber = getTopicNumber(t);
+        return {
+          ...t,
+          topicNumber,
+          criteria: t.criteria.map((c) => {
+            const criteriumNumber = getCriteriumNumber(c);
+            return {
+              ...c,
+              criteriumNumber,
+              status:
+                resultStore.data?.[auditStore.currentPageId!]?.[topicNumber]?.[
+                  criteriumNumber
+                ]?.status
+            };
+          })
+        };
+      });
 
       /**
        * Filter based on:
@@ -37,29 +74,16 @@ export const useFiltersStore = defineStore("filters", {
        * - which are not in newEvaluatedCriteria
        */
       if (this.hideEvaluatedCriteria && resultStore.data) {
-        filteredTopics = filteredTopics.map((t) => {
-          return {
-            ...t,
-            criteria: t.criteria
-              .map((c: any) => {
-                return {
-                  ...c,
-                  status:
-                    resultStore.data?.[auditStore.currentPageId!]?.[t.number]?.[
-                      c.criterium.number
-                    ]?.status
-                };
-              })
-              .filter((c: any) => {
-                return (
-                  c.status === CriteriumResultStatus.NOT_TESTED ||
-                  this.newEvaluatedCriteria.includes(
-                    `${auditStore.currentPageId}.${t.number}.${c.criterium.number}`
-                  )
-                );
-              })
-          };
-        });
+        filteredTopics = filteredTopics.map((t) => ({
+          ...t,
+          criteria: t.criteria.filter(
+            (c) =>
+              c.status === CriteriumResultStatus.NOT_TESTED ||
+              this.newEvaluatedCriteria.includes(
+                `${auditStore.currentPageId}.${t.topicNumber}.${c.criteriumNumber}`
+              )
+          )
+        }));
       }
 
       /**
@@ -69,58 +93,38 @@ export const useFiltersStore = defineStore("filters", {
        * - audit type (fast, complementary, full)
        * - result (compliant, not compliant, not applicable)
        */
-      filteredTopics = filteredTopics.map((t) => {
-        return {
-          ...t,
-          criteria: t.criteria
-            .map((c: any) => {
-              return {
-                ...c,
-                status:
-                  resultStore.data?.[auditStore.currentPageId!]?.[t.number]?.[
-                    c.criterium.number
-                  ]?.status
-              };
-            })
-            .filter(
-              (c: any) =>
-                // audit type filter
-                !!CRITERIA_BY_AUDIT_TYPE[auditType].find(
-                  (fc) =>
-                    fc.criterium === c.criterium.number && fc.topic === t.number
-                ) &&
-                // status
-                (this.complianceLevels.length
-                  ? this.complianceLevels.includes(c.status)
-                  : !this.complianceLevels.includes(c.status)) &&
-                // search filter
-                (c.criterium.title
-                  .toLowerCase()
-                  .includes(this.search.toLowerCase()) ||
-                  t.topic
-                    .toLowerCase()
-                    .includes(this.search.toLocaleLowerCase()))
-            )
-        };
-      });
+      filteredTopics = filteredTopics.map((t) => ({
+        ...t,
+        criteria: t.criteria.filter(
+          (c) =>
+            // audit type filter
+            !!CRITERIA_BY_AUDIT_TYPE[auditType].find(
+              (fc) =>
+                fc.criterium === c.criteriumNumber && fc.topic === t.topicNumber
+            ) &&
+            // status
+            (this.complianceLevels.length
+              ? !!c.status && this.complianceLevels.includes(c.status)
+              : true) &&
+            // search filter
+            (c.title.toLowerCase().includes(search) ||
+              t.title.toLowerCase().includes(search))
+        )
+      }));
 
-      filteredTopics = filteredTopics.filter((t) => t.criteria.length);
-
-      return filteredTopics;
+      return filteredTopics.filter((t) => t.criteria.length);
     },
     hasNoResultsFromSearch(): boolean {
       if (!this.search) {
         return false;
       }
 
+      const search = this.search.toLowerCase();
+
       return !this.filteredTopics.some((t) => {
         return (
-          t.topic.toLowerCase().includes(this.search.toLocaleLowerCase()) ||
-          t.criteria.some((c: any) => {
-            return c.criterium.title
-              .toLowerCase()
-              .includes(this.search.toLowerCase());
-          })
+          t.title.toLowerCase().includes(search) ||
+          t.criteria.some((c) => c.title.toLowerCase().includes(search))
         );
       });
     },

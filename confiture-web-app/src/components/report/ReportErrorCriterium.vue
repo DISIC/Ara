@@ -3,7 +3,7 @@ import { chunk, orderBy } from "lodash-es";
 import { marked } from "marked";
 
 import { computed } from "vue";
-import rgaa from "../../criteres.json";
+import { findCriterion } from "../../rgaa";
 import { CriterionResultUserImpact, ReportCriteriumResult } from "../../types";
 import {
   formatUserImpact,
@@ -20,19 +20,10 @@ const { error, indexes } = defineProps<{
   }[];
 }>();
 
-function getCriterium(topicNumber: number, criteriumNumber: number) {
-  // FIXME: "any everywhere" : The criteria properties of each topic do not have the same signature. See: https://github.com/microsoft/TypeScript/issues/33591#issuecomment-786443978
-  const criterium = (rgaa.topics as any)
-    .find((t: any) => t.number === topicNumber)
-    ?.criteria.find(
-      (c: any) => c.criterium.number === criteriumNumber
-    ).criterium;
-
-  return criterium;
-}
-
 function getCriteriumTitle(topicNumber: number, criteriumNumber: number) {
-  return marked.parseInline(getCriterium(topicNumber, criteriumNumber).title);
+  return marked.parseInline(
+    findCriterion(topicNumber, criteriumNumber)?.title ?? ""
+  );
 }
 
 const sectionId = computed(() => `${error.pageId}_${error.topic}_${error.criterium}`);

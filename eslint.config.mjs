@@ -175,9 +175,8 @@ export default antfu({
   ignores: [
     "confiture-rest-api/confiture-api.ts",
     "confiture-rest-api/src/generated",
+    "confiture-web-app/data/**/*.*",
     "confiture-web-app/accessibilite.numerique.gouv.fr",
-    "confiture-web-app/src/criteres.json",
-    "confiture-web-app/src/methodologies.json",
     "confiture-web-app/src/types/confiture-api.ts",
     "**/migration_lock.toml"
   ],

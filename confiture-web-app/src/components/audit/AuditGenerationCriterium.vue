@@ -7,6 +7,7 @@ import { useIsOffline } from "../../composables/useIsOffline";
 import { useNotifications } from "../../composables/useNotifications";
 import { LINKED_CRITERIA } from "../../criteria";
 import { DEFAULT_NOTIFICATION_ERROR_DESCRIPTION, DEFAULT_NOTIFICATION_ERROR_TITLE } from "../../enums";
+import { RgaaCriterion } from "../../rgaa";
 import { useAuditStore, useFiltersStore, useResultsStore } from "../../store";
 import {
   AuditPage,
@@ -32,8 +33,9 @@ const filtersStore = useFiltersStore();
 
 const props = defineProps<{
   topicNumber: number;
-  // FIXME: type things
-  criterium: any;
+  /** ex: 12 for criterion "1.12" */
+  criteriumNumber: number;
+  criterium: RgaaCriterion;
   page: AuditPage;
   auditUniqueId: string;
 }>();
@@ -68,7 +70,7 @@ const result = computed(
     store.getCriteriumResult(
       props.page.id,
       props.topicNumber,
-      props.criterium.number
+      props.criteriumNumber
     )!
 );
 
@@ -79,7 +81,7 @@ const transversePageId = computed(() => {
 const transverseStatus = computed((): CriteriumResultStatus | null => {
   if (store.data && transversePageId.value) {
     return store.data?.[transversePageId.value][props.topicNumber][
-      props.criterium.number
+      props.criteriumNumber
     ].status;
   }
 
@@ -90,7 +92,7 @@ const transverseComment = computed((): string | null => {
   if (store.data && transversePageId.value) {
     const result =
       store.data?.[transversePageId.value][props.topicNumber][
-        props.criterium.number
+        props.criteriumNumber
       ];
 
     switch (transverseStatus.value) {
@@ -113,7 +115,7 @@ const transverseNotCompliantItems = computed((): NotCompliantItem[] => {
     && transverseStatus.value === CriteriumResultStatus.NOT_COMPLIANT
   ) {
     const result = store.data[transversePageId.value][props.topicNumber][
-      props.criterium.number
+      props.criteriumNumber
     ];
     return result.notCompliantItems;
   }
@@ -141,7 +143,7 @@ async function handleFileDeleteAfterConfirm(
     props.auditUniqueId,
     props.page.id,
     props.topicNumber,
-    props.criterium.number,
+    props.criteriumNumber,
     file
   ).then(() => {
     notify("success", undefined, `Image supprimée`);
@@ -212,7 +214,7 @@ const updateResultComment = debounce(
 
 // Get a unique id for a criterium per page (e.g. 1-1-8)
 const uniqueId = computed(() => {
-  return `${props.page.id}-${props.topicNumber}-${props.criterium.number}`;
+  return `${props.page.id}-${props.topicNumber}-${props.criteriumNumber}`;
 });
 
 const isOffline = useIsOffline();
@@ -228,7 +230,7 @@ const showTransverseStatus = computed(() => {
 // Check status of linked parent criterium
 const parentCriterium = computed(() => {
   for (const key in LINKED_CRITERIA) {
-    if (!LINKED_CRITERIA[key].includes(`${props.topicNumber}.${props.criterium.number}`)) {
+    if (!LINKED_CRITERIA[key].includes(`${props.topicNumber}.${props.criteriumNumber}`)) {
       continue;
     }
 
@@ -249,7 +251,7 @@ const parentCriterium = computed(() => {
   <li class="fr-p-2w criterium-container">
     <h4 class="fr-mb-2w fr-text--md criterium-main-section">
       <span class="fr-text--bold criterium-number">
-        {{ topicNumber }}.{{ criterium.number }}&nbsp;
+        {{ topicNumber }}.{{ criteriumNumber }}&nbsp;
       </span>
       <span
         class="fr-text--bold criterium-title"
@@ -272,7 +274,7 @@ const parentCriterium = computed(() => {
         @update:model-value="updateResultStatus"
       >
         <template #label>
-          Statut du critère {{ topicNumber }}.{{ criterium.number }}
+          Statut du critère {{ topicNumber }}.{{ criteriumNumber }}
         </template>
       </RadioGroup>
     </div>
@@ -386,7 +388,7 @@ const parentCriterium = computed(() => {
       :example-images="result.exampleImages"
       :audit-unique-id="auditUniqueId"
       :page="page"
-      :criterium="criterium"
+      :criterium-number="criteriumNumber"
       :topic-number="topicNumber"
       @file-deleted="handleFileDeleteAfterConfirm(
         $event.resolve, $event.flFile)"
@@ -398,7 +400,6 @@ const parentCriterium = computed(() => {
       :class="{
         'fr-mt-2w': result.status === CriteriumResultStatus.NOT_TESTED
       }"
-      :topic-number="topicNumber"
       :criterium="criterium"
     />
   </li>
