@@ -14,5 +14,11 @@
     "types": ["cypress", "cypress-axe", "node"],
     "skipLibCheck": true
   },
-  "include": ["**/*.ts", "../confiture-web-app/**/*"]
+  "include": [
+    "**/*.ts",
+    "../confiture-web-app/src/**/*.ts",
+    "../confiture-web-app/src/**/*.d.ts",
+    "../confiture-web-app/src/**/*.tsx",
+    "../confiture-web-app/src/**/*.vue"
+  ]
 }
