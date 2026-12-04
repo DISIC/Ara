@@ -1,22 +1,22 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
-import mobileIcon from "../../assets/dsfr-custom-icons/application-mobile.svg?no-inline";
-import documentIcon from "../../assets/dsfr-custom-icons/bureautique.svg?no-inline";
-import webIcon from "../../assets/dsfr-custom-icons/web.svg?no-inline";
+import { computed, useId, useTemplateRef } from "vue";
 import { AuditReference } from "../../types";
 import DsfrArtwork from "../ui/DsfrArtwork.vue";
 
 const props = defineProps<{
   value: AuditReference;
-  checked: boolean;
   modelValue: AuditReference | null;
   isError?: boolean;
-  ariaDescribedBy?: string | null;
+  describedBy: string;
+  label: string;
+  icon: string;
 }>();
 
-defineEmits(["update:modelValue"]);
+defineEmits<{
+  "update:modelValue": [value: AuditReference];
+}>();
 
-const inputRef = ref<HTMLInputElement>();
+const inputRef = useTemplateRef("inputRef");
 
 defineExpose({
   inputRef,
@@ -25,79 +25,44 @@ defineExpose({
   }
 });
 
-const radios = [
-  {
-    reference: AuditReference.RGAA_4,
-    label: "Web",
-    description: `<span class="fr-text--bold">Site consulté dans un navigateur</span> sur ordinateur, mobile ou tablette.`,
-    disabled: false,
-    icon: webIcon
-  },
-  {
-    reference: AuditReference.RGAA_5_Web,
-    label: "Web",
-    description: `<span class="fr-text--bold">Site consulté dans un navigateur</span> sur ordinateur, mobile ou tablette.`,
-    disabled: false,
-    icon: webIcon
-  },
-  {
-    reference: AuditReference.RGAA_5_Mobile,
-    label: "App mobile",
-    description: `<span class="fr-text--bold">Application native</span> IOS ou Android installée sur mobile ou tablette.`,
-    disabled: false,
-    icon: mobileIcon
-  },
-  {
-    reference: AuditReference.RGAA_5_Document,
-    label: "Bureautique",
-    description: `<span class="fr-text--bold">Document bureautique :</span> texte, présentation, PDF, etc. Exception : formulaires PDF.`,
-    disabled: false,
-    icon: documentIcon
-  }
-];
+const id = useId();
+const inputId = `input-${id}`;
+const descriptionId = `description-${id}`;
 
-const currentRadioReference: any = computed(() =>
-  radios.find(x => x.reference === props.value));
-
-const isDisabled = computed(() =>
-  currentRadioReference.value.disabled === true);
+const isChecked = computed(() => props.value === props.modelValue);
 </script>
 
 <template>
-  <div :class="[' wrapper', { 'checked': checked, 'is-error': isError && !isDisabled, 'is-disabled': isDisabled }]">
+  <div :class="[' wrapper', { 'checked': isChecked, 'is-error': isError }]">
 
     <!-- Allow click on the whole radio square -->
-    <div class="radio-layer" @click="!isDisabled && $emit('update:modelValue', value)" />
+    <div class="radio-layer" @click="$emit('update:modelValue', value)" />
 
     <div class="radio-header">
-      <span v-if="isDisabled" class="fr-badge fr-badge--sm fr-badge--info fr-badge--no-icon">à venir</span>
-
-      <DsfrArtwork :file-path="currentRadioReference.icon" />
-
+      <DsfrArtwork class="fr-m-auto" :file-path="icon" />
     </div>
 
-    <div class="radio-body fr-p-4w" @click="!isDisabled && $emit('update:modelValue', value)">
+    <div class="radio-body fr-p-4w" @click="$emit('update:modelValue', value)">
 
       <div class="fr-radio-group fr-radio-group--sm">
         <input
-          :id="`audit-reference-${value}`"
+          :id="inputId"
           ref="inputRef"
           class="radio-input"
           type="radio"
           name="audit-reference"
           :value="value"
-          :checked="value === modelValue"
+          :checked="isChecked"
           required
-          :aria-describedby="`${props.ariaDescribedBy} audit-reference-description-${value} ${(props.isError && !isDisabled ? 'audit-reference-error' : '')}`"
-          :disabled="isDisabled"
-          @change="
-            $emit('update:modelValue', ($event.target as HTMLInputElement).value)
-          "
+          :aria-describedby="`${props.describedBy} ${descriptionId} ${(props.isError ? 'audit-reference-error' : '')}`"
+          @change="$emit('update:modelValue', ($event.target as HTMLInputElement).value as AuditReference)"
         />
 
-        <label class="fr-label radio-label fr-h6 fr-mb-1w" :for="`audit-reference-${value}`">{{ currentRadioReference.label }}</label>
+        <label class="fr-label radio-label fr-h6 fr-mb-1w" :for="inputId">{{ label }}</label>
 
-        <p :id="`audit-reference-description-${value}`" class="fr-text--xs fr-mb-0 fr-hint-text" v-html="currentRadioReference.description"></p>
+        <p :id="descriptionId" class="fr-text--xs fr-mb-0 fr-hint-text">
+          <slot name="description"></slot>
+        </p>
       </div>
     </div>
   </div>
@@ -110,15 +75,11 @@ const isDisabled = computed(() =>
   cursor: pointer;
 }
 
-.wrapper.is-disabled {
-  cursor: not-allowed;
-}
-
-.wrapper:not(.is-disabled):hover {
+.wrapper:hover {
   background-color: var(--background-default-grey-hover);
 }
 
-.wrapper:not(.is-disabled).checked {
+.wrapper.checked {
   --border-default-grey: var(--border-plain-blue-france);
 }
 
@@ -128,38 +89,13 @@ const isDisabled = computed(() =>
   background-color: var(--background-alt-blue-france);
 }
 
-.wrapper:not(.is-disabled):hover .radio-header {
+.wrapper:hover .radio-header {
   background-color: var(--background-action-low-blue-france);
-}
-
-.is-disabled .radio-header {
-  background: var(--background-default-grey-hover);
-}
-
-.is-disabled .radio-body {
-  opacity: 0.6;
-}
-
-.radio-header img,
-.radio-header i,
-.radio-header svg {
-  margin: auto;
 }
 
 svg {
   width: 6rem;
   height: 6rem;
-}
-
-.is-disabled .radio-header svg {
-  filter: grayscale(1);
-  opacity: 0.6;
-}
-
-.radio-header .fr-badge {
-  position: absolute;
-  margin-top: 0.5rem;
-  margin-left: 0.5rem;
 }
 
 .radio-layer {
