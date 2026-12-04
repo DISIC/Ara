@@ -153,7 +153,6 @@ const currentProcedureName = procedureName.value;
         v-model="auditType"
         class="audit-type"
         :value="type.value"
-        :checked="auditType === type.value"
         :audit-reference="audit.auditReference"
         @update:model-value="onChange"
       />

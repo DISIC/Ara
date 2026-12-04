@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, ref, useId } from "vue";
 
 import CodingIcon from "../../assets/dsfr-custom-icons/coding.svg";
 import { AuditReference, AuditType } from "../../types";
@@ -8,14 +8,13 @@ import DsfrArtwork from "../ui/DsfrArtwork.vue";
 
 const props = defineProps<{
   value: AuditType;
-  checked: boolean;
   modelValue: string | null;
   goals: string[];
-  documentationLink: string;
   isError?: boolean;
   label: string;
   tag?: string;
-  auditReference: AuditReference | null;
+  auditReference: AuditReference;
+  describedBy: string;
 }>();
 
 defineEmits(["update:modelValue"]);
@@ -29,17 +28,18 @@ defineExpose({
   }
 });
 
+const id = useId();
+const getGoalId = (_goal: string, i: number) => `goal-${i}-${id}`;
 // String used to describe input with goals, requirement and error if any
-const descriptionId = computed(() => {
-  return `${props.goals.map((_g, i) => `goal-${i}-${props.value}`).join(" ")}`
-      + `${props.isError ? " audit-type-error" : ""}`
-  ;
-}
+const ariaDescribedBy = computed(() =>
+  `${props.describedBy} ${props.goals.map(getGoalId).join(" ")} ${props.isError ? " audit-type-error" : ""}`
 );
+
+const isChecked = computed(() => props.value === props.modelValue);
 </script>
 
 <template>
-  <div :class="['wrapper', { 'checked': checked, 'is-error': isError }]">
+  <div :class="['wrapper', { 'checked': isChecked, 'is-error': isError }]">
     <!-- Allow click on the whole radio square -->
     <div class="radio-layer" @click="$emit('update:modelValue', value)" />
 
@@ -49,13 +49,12 @@ const descriptionId = computed(() => {
         :class="[
           'fr-badge fr-badge--sm fr-badge--no-icon',
           {
-            'fr-badge--yellow-moutarde': tag === 'Valeur légale',
-            'fr-badge--info ': tag === 'Bêta'
+            'fr-badge--yellow-moutarde': tag === 'Valeur légale'
           }
         ]"
       >{{ tag }}</span>
 
-      <DsfrArtwork :file-path="CodingIcon" />
+      <DsfrArtwork class="fr-m-auto" :file-path="CodingIcon" />
 
     </div>
 
@@ -68,19 +67,16 @@ const descriptionId = computed(() => {
           type="radio"
           name="audit-type"
           :value="value"
-          :checked="value === modelValue"
+          :checked="isChecked"
           required
-          :aria-describedby="descriptionId"
+          :aria-describedby="ariaDescribedBy"
           @change="
             $emit('update:modelValue', ($event.target as HTMLInputElement).value)
           "
         />
         <label
-          class="fr-label radio-label"
-          :class="
-            'fr-h5 fr-text--bold fr-mb-0'
-          "
           :for="`audit-type-${value}`"
+          class="fr-label fr-text--bold fr-h5 fr-mb-0 radio-label"
         >
           {{ value === AuditType.FULL ? "Audit complet" : "Audit partiel" }}
         </label>
@@ -92,14 +88,14 @@ const descriptionId = computed(() => {
         <ul class="fr-m-0 fr-mb-2w fr-p-0">
           <li
             v-for="(goal, i) in goals"
-            :id="`goal-${i}-${value}`"
+            :id="getGoalId(i)"
             :key="goal"
-            class="list-item"
+            class="list-item fr-pb-0"
             :class="{ 'fr-mb-2v': i !== goals.length - 1 }"
           >
             <span
               v-if="goals.length > 1"
-              class="fr-icon-check-line fr-icon--sm list-item-icon"
+              class="fr-icon-check-line fr-icon--sm fr-mr-1w list-item-icon"
               aria-hidden="true"
             />
             {{ goal.replace("RGAA", getRgaaVersion(auditReference)) }}
@@ -143,14 +139,13 @@ const descriptionId = computed(() => {
 
 .radio-header .fr-badge {
   position: absolute;
-  margin-top: 1rem;
-  margin-left: 1rem;
+  inset-block-start: 1rem;
+  inset-inline-start: 1rem;
 }
 
 .radio-header svg {
   width: 6rem;
   height: 6rem;
-  margin: auto;
 }
 
 .is-error .radio-label {
@@ -166,15 +161,10 @@ const descriptionId = computed(() => {
   font-weight: 500;
 }
 
-.list-heading {
-  color: var(--text-mention-grey);
-}
-
 .list-item {
   display: flex;
   align-items: first baseline;
   gap: 0.5rem;
-  padding-bottom: 0;
 }
 
 .list-item-icon {
@@ -187,11 +177,6 @@ const descriptionId = computed(() => {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  margin-right: 0.5rem;
-}
-
-.radio-link {
-  position: relative;
 }
 
 /* Override DSFR radio input position to align with a larger label */
