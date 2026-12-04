@@ -462,7 +462,6 @@ export class AuditService {
           tools: data.tools,
 
           auditType: data.auditType,
-          auditReference: data.auditReference,
 
           environments: {
             deleteMany: {

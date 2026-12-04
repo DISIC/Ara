@@ -33,13 +33,6 @@ export class BaseAuditDto {
   auditType: AuditType;
 
   /**
-   * @example "RGAA_4"
-   */
-  @IsString()
-  @IsIn(Object.values(AuditReference))
-  auditReference: AuditReference;
-
-  /**
    * @example "My procedure"
    */
   @IsString()
@@ -58,7 +51,7 @@ export class BaseAuditDto {
   auditorEmail: string;
 }
 
-export class PageElements {
+class PageElements {
   @IsBoolean()
   multimedia: boolean;
 
@@ -94,6 +87,13 @@ export class PageElements {
 }
 
 export class CreateAuditDto extends BaseAuditDto {
+  /**
+   * @example "RGAA_4"
+   */
+  @IsString()
+  @IsIn(Object.values(AuditReference))
+  auditReference: AuditReference;
+
   @IsObject()
   @ValidateNested()
   @Type(() => PageElements)
