@@ -1,60 +1,63 @@
 <script setup lang="ts">
+import { computed, useId } from "vue";
 import CodingIcon from "../../assets/dsfr-custom-icons/coding.svg";
 import { AuditReference, AuditType } from "../../types";
 import { getCriteriaCount } from "../../utils";
 import DsfrArtwork from "../ui/DsfrArtwork.vue";
 
-defineProps<{
+const props = defineProps<{
   value: AuditType;
-  checked: boolean;
-  modelValue: string | null;
+  modelValue: AuditType | null;
   auditReference: AuditReference | null;
 }>();
 
-defineEmits(["update:modelValue"]);
+defineEmits<{
+  "update:modelValue": [value: AuditType];
+}>();
+
+const isChecked = computed(() => props.value === props.modelValue);
+
+const id = useId();
+const inputId = `input-${id}`;
+const descriptionId = `description-${id}`;
 </script>
 
 <template>
-  <div :class="['wrapper', { checked: checked }]">
+  <div :class="['wrapper', { checked: isChecked }]">
     <!-- Allow click on the whole radio square -->
     <div class="radio-layer" @click="$emit('update:modelValue', value)" />
 
-    <div class="radio-body">
-
-      <div class="radio-header">
+    <div class="radio-body fr-p-1w">
+      <div class="radio-content">
         <div class="fr-radio-group fr-radio-group--sm">
           <input
-            :id="`audit-type-${value}`"
+            :id="inputId"
             ref="inputRef"
             class="radio-input"
             type="radio"
             name="audit-type"
             :value="value"
-            :checked="value === modelValue"
+            :checked="isChecked"
             required
-            :aria-describedby="`criteria-${value}`"
+            :aria-describedby="descriptionId"
             @change="
-              $emit('update:modelValue', ($event.target as HTMLInputElement).value)
+              $emit('update:modelValue', ($event.target as HTMLInputElement).value as AuditType)
             "
           />
           <label
-            class="fr-label"
-            :class="
-              'fr-text--xl fr-text--bold fr-mb-0'
-            "
-            :for="`audit-type-${value}`"
+            class="fr-label fr-text--xl fr-text--bold fr-mb-0"
+            :for="inputId"
           >
             {{ value === AuditType.FULL ? "Audit complet" : "Audit partiel" }}
           </label>
         </div>
         <div class="fr-pl-4w">
-          <p :id="`criteria-${value}`" class="fr-text--sm fr-hint-text fr-mb-0">{{ getCriteriaCount(value, auditReference) }} critères</p>
+          <p :id="descriptionId" class="fr-text--sm fr-hint-text fr-mb-0">{{ getCriteriaCount(value, auditReference) }} critères</p>
         </div>
       </div>
-      <div class="radio-img">
+      <div class="radio-img fr-pl-1w">
         <DsfrArtwork :file-path="CodingIcon" />
       </div>
-
     </div>
   </div>
 </template>
@@ -84,7 +87,7 @@ defineEmits(["update:modelValue"]);
   inset: 0;
 }
 
-.radio-header {
+.radio-content {
   flex: 75%;
   padding: 0.5rem;
   display: flex;
@@ -94,15 +97,13 @@ defineEmits(["update:modelValue"]);
 
 .radio-img {
   flex: 15%;
-  padding-left: 0.5rem;
-  border-left: 1px solid var(--border-default-grey);
+  border-inline-start: 1px solid var(--border-default-grey);
 }
 
 .radio-body {
   display: flex;
   flex-direction: row;
   width: 100%;
-  padding: 0.5rem;
 }
 
 .radio-input {

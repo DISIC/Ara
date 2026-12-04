@@ -5,7 +5,6 @@ export interface DsfrFieldProps {
   modelValue?: string;
   label: string;
   labelSrOnly?: string;
-  optional?: string;
   hint?: string;
   type?: "text" | "email" | "url";
   required?: boolean;
@@ -43,13 +42,7 @@ defineExpose({
   <div :class="['fr-input-group', { 'fr-input-group--error': isError }]">
     <label class="fr-label" :for="inputId">
       <div class="fr-label-row">
-        {{ label }}<span
-          v-if="labelSrOnly"
-          class="fr-sr-only"
-        >&nbsp;{{ labelSrOnly }}</span>
-        <template v-if="optional || $slots.optional">
-          <slot name="optional">{{ optional }}</slot>
-        </template>
+        {{ label }}<span v-if="labelSrOnly" class="fr-sr-only">&nbsp;{{ labelSrOnly }}</span>
       </div>
       <span
         v-if="hint || $slots.hint"

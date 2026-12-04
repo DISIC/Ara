@@ -204,14 +204,11 @@ const urlValidation = computed(() => [
         v-if="auditReference !== AuditReference.RGAA_5_Mobile"
         :id="`page-url-${i + 1}`"
         v-model="page.url"
-        :label="LABEL[auditReference || AuditReference.RGAA_4]"
+        :label="`${LABEL[auditReference || AuditReference.RGAA_4]} (optionnel)`"
         type="text"
         :pattern="URL_REGEX"
         :validation="urlValidation"
       >
-        <template #optional>
-          <span class="optional fr-text--sm fr-mb-0">&nbsp;(optionnel)</span>
-        </template>
         <template #hint>
           Saisissez une URL commençant par <code>https://</code> ou
           <code>http://</code>
@@ -244,10 +241,5 @@ const urlValidation = computed(() => [
     flex-wrap: wrap;
     margin-top: 4rem;
   }
-}
-
-.optional {
-  margin-top: 0.15em;
-  color: var(--text-mention-grey);
 }
 </style>
