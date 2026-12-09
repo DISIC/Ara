@@ -8,7 +8,7 @@ import FormWithValidation from "../validation/form-with-validation/FormWithValid
 
 const props = defineProps<{
   auditType: AuditType | null;
-  auditReference: AuditReference | null;
+  auditReference: AuditReference;
   pages: Omit<AuditPage, "id" | "order">[];
 }>();
 
@@ -73,7 +73,7 @@ const REQUIRED_LABEL = {
     </div>
 
     <p class="fr-text--sm notice">
-      {{ REQUIRED_LABEL[props.auditReference || AuditReference.RGAA_4] }}
+      {{ REQUIRED_LABEL[props.auditReference] }}
     </p>
 
     <PagesSample
