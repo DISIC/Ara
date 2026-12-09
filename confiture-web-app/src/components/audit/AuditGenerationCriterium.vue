@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import { RgaaCriterion } from "guidelines";
 import { debounce } from "lodash-es";
 import { marked } from "marked";
-import { RgaaCriterion } from "references";
 import { computed, ref } from "vue";
 import { useFileHandler } from "../../composables/useFileHandler";
 import { useIsOffline } from "../../composables/useIsOffline";

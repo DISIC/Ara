@@ -3,7 +3,7 @@
   "workspaces": [
     "confiture-rest-api",
     "confiture-web-app",
-    "references"
+    "guidelines"
   ],
   "resolutions": {
     "prosemirror-view": "^1.41.5",
@@ -40,7 +40,7 @@
     "tests:show-all-ts-errors": "tsc --project cypress/tsconfig.json --noEmit",
     "build": "bash scripts/build.sh",
     "copytypes": "yarn workspace confiture-rest-api run generate-api-types && cp ./confiture-rest-api/confiture-api.ts ./confiture-web-app/src/types",
-    "generate:rgaa": "yarn workspace references run build-rgaa-files",
+    "generate:rgaa": "yarn workspace guidelines run build-rgaa-files",
     "prepare": "yarn simple-git-hooks",
     "dev:back": "yarn workspace confiture-rest-api run start:dev",
     "dev:front": "yarn workspace confiture-web-app run dev",

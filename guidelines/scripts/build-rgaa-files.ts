@@ -1,5 +1,5 @@
 /**
- * This script generates, in the `references/data/` folder, the RGAA files
+ * This script generates, in the `guidelines/data/` folder, the RGAA files
  * shared by confiture-web-app and confiture-rest-api, based on the RGAA 4
  * and 5 repositories:
  *
@@ -14,7 +14,7 @@
  * Usage:
  * - yarn generate:rgaa
  * or
- * - yarn workspace references run build-rgaa-files
+ * - yarn workspace guidelines run build-rgaa-files
  */
 
 import type {
@@ -32,7 +32,7 @@ import { promisify } from "node:util";
 
 const exec = promisify(execCallback);
 
-// Root of the `references` package, whatever the current working directory
+// Root of the `guidelines` package, whatever the current working directory
 const PACKAGE_ROOT = path.join(import.meta.dirname, "..");
 const DATA_DIR = path.join(PACKAGE_ROOT, "data");
 

@@ -1,9 +1,9 @@
 {
-  "name": "references",
+  "name": "guidelines",
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "RGAA 4 and RGAA 5 references (criteria, methodologies, …) shared by confiture-web-app and confiture-rest-api",
+  "description": "RGAA 4 and RGAA 5 guidelines (criteria, methodologies, …) shared by confiture-web-app and confiture-rest-api",
   "exports": {
     ".": "./src/rgaa.ts"
   },

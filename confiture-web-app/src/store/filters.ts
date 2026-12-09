@@ -1,12 +1,11 @@
-import { defineStore } from "pinia";
-
 import {
   getCriteriumNumber,
   getTopicNumber,
   RGAA_TOPICS,
   RgaaCriterion,
   RgaaTopic
-} from "references";
+} from "guidelines";
+import { defineStore } from "pinia";
 import { CRITERIA_BY_AUDIT_TYPE } from "../criteria";
 import { AuditType, CriteriumResultStatus } from "../types";
 import { useAuditStore } from "./audit";

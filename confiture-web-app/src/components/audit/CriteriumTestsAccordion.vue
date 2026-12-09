@@ -1,7 +1,6 @@
 <script setup lang="ts">
+import { getTestMethodology, RgaaCriterion } from "guidelines";
 import { marked } from "marked";
-
-import { getTestMethodology, RgaaCriterion } from "references";
 import CriteriumAppendix from "./CriteriumAppendix.vue";
 import LazyAccordion from "./LazyAccordion.vue";
 

@@ -7376,6 +7376,7 @@ __metadata:
     "@vitejs/plugin-vue": "npm:^6.0.1"
     "@vueuse/core": "npm:^12.8.2"
     dompurify: "npm:^2.4.1"
+    guidelines: "workspace:*"
     highlight.js: "npm:^11.10.0"
     jwt-decode: "npm:^3.1.2"
     ky: "npm:^0.33.0"
@@ -7383,7 +7384,6 @@ __metadata:
     lowlight: "npm:^3.3.0"
     marked: "npm:^4.2.4"
     pinia: "npm:^2.0.28"
-    references: "workspace:*"
     slugify: "npm:^1.6.5"
     vite: "npm:^7.1.9"
     vue: "npm:^3.5.22"
@@ -9806,6 +9806,12 @@ __metadata:
   checksum: 10c0/98570352e8e62f5e18e397fb9a1ca90a31f18c46240529d5f9ee0020efa3642857337643ae731bd2667957821956dc315badc98243db284d7e5c76aedcf49b4d
   languageName: node
   linkType: hard
+
+"guidelines@workspace:*, guidelines@workspace:guidelines":
+  version: 0.0.0-use.local
+  resolution: "guidelines@workspace:guidelines"
+  languageName: unknown
+  linkType: soft
 
 "handlebars@npm:^4.7.7":
   version: 4.7.8
@@ -14003,12 +14009,6 @@ __metadata:
   checksum: 10c0/5c2f3dc5421f73aba44ec3d67bad58f36ff921dc13b0a921e1784c0510cf26be6d4e14010955a71607e67ff23a815f3ac30b337d06b5a2e8914417b67626c900
   languageName: node
   linkType: hard
-
-"references@workspace:*, references@workspace:references":
-  version: 0.0.0-use.local
-  resolution: "references@workspace:references"
-  languageName: unknown
-  linkType: soft
 
 "reflect-metadata@npm:^0.1.13":
   version: 0.1.14

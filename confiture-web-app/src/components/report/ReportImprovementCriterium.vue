@@ -1,7 +1,6 @@
 <script setup lang="ts">
+import { findCriterion } from "guidelines";
 import { marked } from "marked";
-
-import { findCriterion } from "references";
 import { CriteriumResultStatus } from "../../types";
 import { formatStatus, isTiptapDocumentEmpty } from "../../utils";
 import TiptapRenderer from "../tiptap/TiptapRenderer.vue";

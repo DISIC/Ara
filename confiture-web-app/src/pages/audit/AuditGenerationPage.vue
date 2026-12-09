@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { useResizeObserver } from "@vueuse/core";
-import { getTopicNumber, RGAA_TOPICS } from "references";
+import { getTopicNumber, RGAA_TOPICS } from "guidelines";
 import { computed, nextTick, ref, watch } from "vue";
-
 import { onBeforeRouteLeave } from "vue-router";
 import AraTabs from "../../components/audit/AraTabs.vue";
 import AuditGenerationFilters from "../../components/audit/AuditGenerationFilters.vue";

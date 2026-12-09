@@ -1,8 +1,7 @@
 <script setup lang="ts">
+import { findCriterion } from "guidelines";
 import { chunk, orderBy } from "lodash-es";
 import { marked } from "marked";
-
-import { findCriterion } from "references";
 import { computed } from "vue";
 import { CriterionResultUserImpact, ReportCriteriumResult } from "../../types";
 import {

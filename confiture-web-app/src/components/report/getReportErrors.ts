@@ -1,6 +1,5 @@
+import { findTopic } from "guidelines";
 import { groupBy, mapValues, sortBy } from "lodash-es";
-
-import { findTopic } from "references";
 import { ReportStoreState } from "../../store";
 import {
   AuditReport,
