@@ -1,7 +1,5 @@
 <script lang="ts" setup>
-import { lowerFirst } from "lodash-es";
-
-import { computed, nextTick, ref, watch } from "vue";
+import { nextTick, ref, watch } from "vue";
 import { useNotifications } from "../../composables/useNotifications";
 import { URL } from "../../composables/validation";
 import { AuditPage, AuditReference } from "../../types";
@@ -11,7 +9,7 @@ import DsfrFieldWithValidation from "../validation/DsfrFieldWithValidation.vue";
 
 const props = defineProps<{
   modelValue: Omit<AuditPage, "id" | "order">[];
-  auditReference: AuditReference | null;
+  auditReference: AuditReference;
 }>();
 
 const emit = defineEmits<{
@@ -74,11 +72,12 @@ async function deletePage(i: number) {
   const previousField =
     i === 0 ? pageNameFieldRefs.value[0] : pageNameFieldRefs.value[i - 1];
 
-  notify(
-    "success",
-    undefined,
-    `${TYPE_LABEL[props.auditReference || AuditReference.RGAA_4]} ${pageName ? pageName : ""} ${props.auditReference == AuditReference.RGAA_4 || props.auditReference === AuditReference.RGAA_5_Web ? "supprimée" : "supprimé"}`
-  );
+  const isWebAudit =
+    props.auditReference === AuditReference.RGAA_4
+    || props.auditReference === AuditReference.RGAA_5_Web;
+  const description = `${TYPE_LABEL[props.auditReference]} ${pageName ?? ""} ${isWebAudit ? "supprimée" : "supprimé"}`;
+  notify("success", undefined, description);
+
   previousField.inputRef?.focus();
 }
 
@@ -126,20 +125,20 @@ function updatePageOrder(startIndex: number, endIndex: number) {
   // Focus `endIndex` select
   pageOrderSelectRefs.value?.at(endIndex)?.focus();
 
-  positionSuccessMessage.value = `${TYPE_LABEL[props.auditReference || AuditReference.RGAA_4]} déplacée en position ${
+  positionSuccessMessage.value = `${TYPE_LABEL[props.auditReference]} déplacée en position ${
     endIndex + 1
   } sur ${pages.value.length}`;
 }
 
-const LABEL = {
+const URL_LABEL = {
   [AuditReference.RGAA_4]: "URL de la page",
   [AuditReference.RGAA_5_Web]: "URL de la page",
   [AuditReference.RGAA_5_Document]: "URL du document si disponible"
 };
 
-const urlValidation = computed(() => [
+const urlValidation = [
   URL("Format incorrect. Saisissez une URL commençant par https:// ou http://")
-]);
+];
 </script>
 
 <template>
@@ -151,7 +150,7 @@ const urlValidation = computed(() => [
       :class="{ 'fr-mb-3w': i !== pages.length - 1 }"
     >
       <legend class="page-legend">
-        <h3 class="fr-h6 fr-mb-0">{{ TYPE_LABEL[auditReference || AuditReference.RGAA_4] }} {{ i + 1 }}</h3>
+        <h3 class="fr-h6 fr-mb-0">{{ TYPE_LABEL[auditReference] }} {{ i + 1 }}</h3>
       </legend>
 
       <div class="page-right-actions">
@@ -162,12 +161,12 @@ const urlValidation = computed(() => [
           @click="deletePage(i)"
         >
           Supprimer
-          <span class="fr-sr-only">&nbsp;la {{ lowerFirst(TYPE_LABEL[auditReference || AuditReference.RGAA_4]) }} {{ i + 1 }}</span>
+          <span class="fr-sr-only">&nbsp;la {{ TYPE_LABEL[auditReference].toLowerCase() }} {{ i + 1 }}</span>
         </button>
 
         <div class="fr-select-group fr-mb-0">
           <label class="fr-label fr-sr-only" :for="`page-order-${i}`">
-            Position de la {{ lowerFirst(TYPE_LABEL[auditReference || AuditReference.RGAA_4]) }} {{ i + 1 }}
+            Position de la {{ TYPE_LABEL[auditReference].toLowerCase() }} {{ i + 1 }}
           </label>
           <select
             :id="`page-order-${i}`"
@@ -196,7 +195,7 @@ const urlValidation = computed(() => [
         :id="`page-name-${i + 1}`"
         ref="pageNameFieldRefs"
         v-model="page.name"
-        :label="LABEL_FIELD[auditReference || AuditReference.RGAA_4]"
+        :label="LABEL_FIELD[auditReference]"
         class="fr-mt-7w"
       />
 
@@ -204,7 +203,7 @@ const urlValidation = computed(() => [
         v-if="auditReference !== AuditReference.RGAA_5_Mobile"
         :id="`page-url-${i + 1}`"
         v-model="page.url"
-        :label="`${LABEL[auditReference || AuditReference.RGAA_4]} (optionnel)`"
+        :label="`${URL_LABEL[auditReference]} (optionnel)`"
         type="text"
         :pattern="URL_REGEX"
         :validation="urlValidation"
