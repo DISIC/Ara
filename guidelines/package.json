@@ -5,7 +5,8 @@
   "type": "module",
   "description": "RGAA 4 and RGAA 5 guidelines (criteria, methodologies, …) shared by confiture-web-app and confiture-rest-api",
   "exports": {
-    ".": "./src/rgaa.ts"
+    ".": "./src/rgaa.ts",
+    "./data/*": "./data/*"
   },
   "scripts": {
     "build-rgaa-files": "node scripts/build-rgaa-files.ts",

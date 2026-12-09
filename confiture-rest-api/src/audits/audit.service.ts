@@ -1,5 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { PrismaPromise } from "@prisma/client/runtime/client";
+import { getTopicNumber } from "guidelines";
+import * as RGAA from "guidelines/data/criteria-RGAA4.json";
 import _, { intersectionBy, isEqual, omit, orderBy, partition, pick, setWith, sortBy, uniqBy } from "lodash";
 import { nanoid } from "nanoid";
 import sharp from "sharp";
@@ -14,7 +16,6 @@ import {
   Prisma
 } from "../generated/prisma/client";
 import { PrismaService } from "../prisma.service";
-import * as RGAA from "../rgaa.json";
 import { slugify } from "../utils";
 import { CRITERIA_BY_AUDIT_TYPE } from "./criteria";
 import { AuditListingItemDto } from "./dto/audit-listing-item.dto";
@@ -1310,24 +1311,25 @@ export class AuditService {
 
       topicDistributions: RGAA.topics
         .map((t) => {
+          const topicNumber = getTopicNumber(t);
           const total = CRITERIA_BY_AUDIT_TYPE[audit.auditType].filter(
-            (c) => c.topic === t.number
+            (c) => c.topic === topicNumber
           ).length;
 
           const compliantRaw = compliantCriteria.filter(
-            (c) => c[0].topic === t.number
+            (c) => c[0].topic === topicNumber
           ).length;
 
           const notApplicableRaw = notApplicableCriteria.filter(
-            (c) => c[0].topic === t.number
+            (c) => c[0].topic === topicNumber
           ).length;
 
           const notCompliantRaw = notCompliantCriteria.filter(
-            (c) => c[0].topic === t.number
+            (c) => c[0].topic === topicNumber
           ).length;
 
           return {
-            name: t.topic,
+            name: t.title,
             compliant: {
               raw: compliantRaw,
               percentage: (compliantRaw / total) * 100

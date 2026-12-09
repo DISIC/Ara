@@ -7323,6 +7323,7 @@ __metadata:
     dotenv: "npm:^17.2.3"
     express-http-proxy: "npm:^2.0.0"
     got: "npm:^11.8.5"
+    guidelines: "workspace:*"
     handlebars: "npm:^4.7.7"
     joi: "npm:^18.0.0"
     lodash: "npm:^4.17.21"

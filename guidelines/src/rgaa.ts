@@ -7,9 +7,18 @@
  * audit results identify them with integers (`topic: 1`, `criterium: 12`).
  * Use the helpers below to convert between the two.
  */
-import type { RgaaCriteria, RgaaCriterion, RgaaTopic } from "./types";
-import rgaa4 from "../data/criteria-RGAA4.json";
-import rgaa4Methodologies from "../data/methodologies-RGAA4.json";
+
+// This file is consumed as TypeScript source by both confiture-web-app
+// (moduleResolution "bundler") and confiture-rest-api (moduleResolution
+// "nodenext"). Since this package is `"type": "module"`, "nodenext" treats it
+// as native ESM, which requires:
+// - explicit extensions on relative imports: `./types.js` (TypeScript
+//   resolves it to `types.ts`; the bundler accepts it too);
+// - the `with { type: "json" }` import attribute on JSON imports (also
+//   required by Node at runtime).
+import type { RgaaCriteria, RgaaCriterion, RgaaTopic } from "./types.js";
+import rgaa4 from "../data/criteria-RGAA4.json" with { type: "json" };
+import rgaa4Methodologies from "../data/methodologies-RGAA4.json" with { type: "json" };
 
 export type {
   RgaaAppendix,
@@ -18,7 +27,7 @@ export type {
   RgaaReference,
   RgaaTest,
   RgaaTopic
-} from "./types";
+} from "./types.js";
 
 export const RGAA_TOPICS: RgaaTopic[] = (rgaa4 as RgaaCriteria).topics;
 

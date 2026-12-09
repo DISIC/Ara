@@ -1,15 +1,17 @@
+import { getTopicNumber, getCriteriumNumber } from "guidelines";
+import * as rgaa from "guidelines/data/criteria-RGAA4.json";
 import { AuditType } from "../generated/prisma/client";
-import * as rgaa from "../rgaa.json";
 
 interface CriteriumId {
   topic: number;
   criterium: number;
 }
 
-export const CRITERIA = rgaa.topics.flatMap((topic) =>
-  topic.criteria.map((c) => ({
-    topic: topic.number,
-    criterium: c.criterium.number
+// Numbers are strings in the JSON: topic "1", criterion "1.12"
+export const CRITERIA: CriteriumId[] = rgaa.topics.flatMap((topic) =>
+  topic.criteria.map((criterion) => ({
+    topic: getTopicNumber(topic),
+    criterium: getCriteriumNumber(criterion)
   }))
 );
 
