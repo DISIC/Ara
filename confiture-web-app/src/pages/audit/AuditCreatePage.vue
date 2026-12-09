@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, ref, useTemplateRef, watch } from "vue";
 import { onBeforeRouteLeave } from "vue-router";
 
 import LeaveModal from "../../components/audit/LeaveModal.vue";
@@ -41,7 +41,7 @@ function cancelLeave() {
   leaveModalRef.value?.hide();
 }
 
-const newAuditTypeRef = ref<InstanceType<typeof NewAuditType>>();
+const firstStepRef = useTemplateRef("firstStepRef");
 
 // Display leave modal when navigating to another route
 onBeforeRouteLeave((to) => {
@@ -49,8 +49,7 @@ onBeforeRouteLeave((to) => {
     !isSubmitting.value &&
     !confirmedLeave.value &&
     (
-      newAuditTypeRef.value?.procedureName ||
-      newAuditTypeRef.value?.auditType ||
+      firstStepRef.value?.auditReference ||
       currentStep.value > 0
     )
   ) {
@@ -80,7 +79,7 @@ const currentStep = ref(0);
 const steps = computed(() => [
   "Choisissez le référentiel",
   "Choisissez un type d’audit",
-  stepEchantillonLabel.value,
+  sampleStepLabel.value,
   "Indiquez la présence d’éléments spécifiques",
   ...(accountStore.account && accountStore.account.name
     ? []
@@ -133,7 +132,7 @@ const audit = ref<CreateAuditFormData>({
   auditorName: accountStore.account?.name ?? ""
 });
 
-const stepEchantillonLabel = computed(() => {
+const sampleStepLabel = computed(() => {
   if (audit.value.auditReference === AuditReference.RGAA_5_Mobile) {
     return "Renseigner les écrans de l'échantillon";
   }
@@ -196,7 +195,7 @@ watch(auditType, (newValue) => {
 
   if (newValue === AuditType.FULL && pagesArePristine.value) {
     audit.value.pages = [
-      ...fullDefaultPages[audit.value.auditReference || AuditReference.RGAA_4]
+      ...fullDefaultPages[audit.value.auditReference!]
     ];
   }
 });
@@ -325,11 +324,13 @@ function setTopicAccordionStatus(
     });
   });
 }
+
+const title = computed(() => `Paramétrer un audit ${audit.value.auditReference && currentStep.value > 0 ? getRgaaVersion(audit.value.auditReference) : ""}`);
 </script>
 
 <template>
   <PageMeta
-    :title="`Paramétrer un audit ${audit?.auditReference && currentStep + 1 > 1 ? getRgaaVersion(audit.auditReference) : ''}, étape ${currentStep + 1} sur ${steps.length}, ${
+    :title="`${title}, étape ${currentStep + 1} sur ${steps.length}, ${
       steps[currentStep]
     }`"
     description="Pour paramétrer un nouvel audit indiquez le type d'audit, renseignez l'échantillon des pages à auditer, nommez votre audit et indiquer vos coordonnées pour recevoir les liens de votre audit, de votre rapport d'audit généré automatiquement et de votre déclaration d'accessibilité"
@@ -341,7 +342,7 @@ function setTopicAccordionStatus(
   />
 
   <div class="content">
-    <h1 class="fr-mb-3w">Paramétrer un audit {{ audit?.auditReference && currentStep + 1 > 1 ? getRgaaVersion(audit.auditReference) : '' }}</h1>
+    <h1 class="fr-mb-3w">{{ title }}</h1>
     <div class="fr-stepper fr-mb-12v">
       <h2 ref="stepHeadingRef" tabindex="-1" class="fr-stepper__title fr-h3">
         {{ steps[currentStep] }}
@@ -361,16 +362,15 @@ function setTopicAccordionStatus(
 
     <NewAuditReference
       v-if="currentStep === 0"
-      ref="newAuditReferenceRef"
+      ref="firstStepRef"
       :audit-reference="audit.auditReference"
       @submit="submitStep"
     />
 
     <NewAuditType
       v-if="currentStep === 1"
-      ref="newAuditTypeRef"
       :audit-type="audit.auditType"
-      :audit-reference="audit.auditReference"
+      :audit-reference="audit.auditReference!"
       :procedure-name="audit.procedureName"
       @previous="goToPreviousStep"
       @submit="submitStep"
@@ -379,7 +379,7 @@ function setTopicAccordionStatus(
       v-else-if="currentStep === 2"
       :audit-type="audit.auditType"
       :pages="audit.pages"
-      :audit-reference="audit.auditReference"
+      :audit-reference="audit.auditReference!"
       @previous="goToPreviousStep"
       @submit="submitStep"
       @change="pagesArePristine = false"
@@ -387,7 +387,7 @@ function setTopicAccordionStatus(
     <NewAuditElements
       v-else-if="currentStep === 3"
       :page-elements="audit.pageElements!"
-      :audit-reference="audit.auditReference"
+      :audit-reference="audit.auditReference!"
       @previous="goToPreviousStep"
       @submit="submitStep"
     />
