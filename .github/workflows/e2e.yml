@@ -61,7 +61,7 @@ jobs:
         run: yarn copytypes
 
       - name: Generate RGAA files
-        run: yarn workspace confiture-web-app run generate:rgaa
+        run: yarn generate:rgaa
 
       - name: Apply migrations
         run: yarn workspace confiture-rest-api run migrate:prod

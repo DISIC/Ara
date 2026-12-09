@@ -1,0 +1,16 @@
+{
+  "name": "references",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "RGAA 4 and RGAA 5 references (criteria, methodologies, …) shared by confiture-web-app and confiture-rest-api",
+  "exports": {
+    ".": "./src/rgaa.ts"
+  },
+  "scripts": {
+    "build-rgaa-files": "node scripts/build-rgaa-files.ts",
+    "lint": "eslint .",
+    "lint:fix": "eslint --fix .",
+    "show-all-ts-errors": "yarn g:show-all-ts-errors"
+  }
+}

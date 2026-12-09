@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { useResizeObserver } from "@vueuse/core";
+import { getTopicNumber, RGAA_TOPICS } from "references";
 import { computed, nextTick, ref, watch } from "vue";
-import { onBeforeRouteLeave } from "vue-router";
 
+import { onBeforeRouteLeave } from "vue-router";
 import AraTabs from "../../components/audit/AraTabs.vue";
 import AuditGenerationFilters from "../../components/audit/AuditGenerationFilters.vue";
 import AuditGenerationHeader from "../../components/audit/AuditGenerationHeader.vue";
@@ -14,7 +15,6 @@ import { useAuditStats } from "../../composables/useAuditStats";
 import { useWrappedFetch } from "../../composables/useWrappedFetch";
 import { CRITERIA_BY_AUDIT_TYPE } from "../../criteria";
 import { REFERENTIAL, StaticTabLabel } from "../../enums";
-import { getTopicNumber, RGAA_TOPICS } from "../../rgaa";
 import {
   useAccountStore,
   useAuditStore,

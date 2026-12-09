@@ -1,4 +1,4 @@
-import { getCriteriumNumber, getTopicNumber, RGAA_TOPICS } from "./rgaa";
+import { getCriteriumNumber, getTopicNumber, RGAA_TOPICS } from "references";
 import { AuditType } from "./types";
 
 interface CriteriumId {

@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { debounce } from "lodash-es";
 import { marked } from "marked";
+import { RgaaCriterion } from "references";
 import { computed, ref } from "vue";
 import { useFileHandler } from "../../composables/useFileHandler";
 import { useIsOffline } from "../../composables/useIsOffline";
 import { useNotifications } from "../../composables/useNotifications";
 import { LINKED_CRITERIA } from "../../criteria";
 import { DEFAULT_NOTIFICATION_ERROR_DESCRIPTION, DEFAULT_NOTIFICATION_ERROR_TITLE } from "../../enums";
-import { RgaaCriterion } from "../../rgaa";
 import { useAuditStore, useFiltersStore, useResultsStore } from "../../store";
 import {
   AuditPage,

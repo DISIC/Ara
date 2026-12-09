@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { marked } from "marked";
 
-import methodologies from "../../../data/methodologies-RGAA4.json";
-import { RgaaCriterion } from "../../rgaa";
+import { getTestMethodology, RgaaCriterion } from "references";
 import CriteriumAppendix from "./CriteriumAppendix.vue";
 import LazyAccordion from "./LazyAccordion.vue";
 
@@ -17,9 +16,7 @@ const testsHtml = props.criterium.tests.map((test) =>
 );
 
 const methodologiesHtml = props.criterium.tests.map((test) =>
-  marked.parse(
-    (methodologies as Record<string, string | undefined>)[test.number] ?? ""
-  )
+  marked.parse(getTestMethodology(test.number) ?? "")
 );
 </script>
 

@@ -2,8 +2,8 @@
 import { chunk, orderBy } from "lodash-es";
 import { marked } from "marked";
 
+import { findCriterion } from "references";
 import { computed } from "vue";
-import { findCriterion } from "../../rgaa";
 import { CriterionResultUserImpact, ReportCriteriumResult } from "../../types";
 import {
   formatUserImpact,

@@ -32,5 +32,4 @@ coverage
 .env
 
 accessibilite.numerique.gouv.fr
-data
 src/types/confiture-api.ts
