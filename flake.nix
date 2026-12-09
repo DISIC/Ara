@@ -3,13 +3,16 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    # Only for yarn-berry 4.13.0 (= "packageManager" in package.json)
+    nixpkgs-yarn.url = "github:NixOS/nixpkgs/a3e7180cdbcb23b43e25d49637020dd62fd181c9";
     flake-utils.url = "github:numtide/flake-utils";
   };
 
-  outputs = { self, nixpkgs, flake-utils }:
+  outputs = { self, nixpkgs, nixpkgs-yarn, flake-utils }:
   flake-utils.lib.eachDefaultSystem (system:
     let
       pkgs = nixpkgs.legacyPackages.${system};
+      pkgsYarn = nixpkgs-yarn.legacyPackages.${system};
 
       # Custom Node.js 24.22.1 derivation
       nodeInfo = {
@@ -64,8 +67,8 @@
           # Linting
           eslint
 
-          # Package manager
-          yarn-berry
+          # Package manager, running on the same Node.js as the dev shell
+          (pkgsYarn.yarn-berry.override { nodejs = nodejs-24_22_1; })
         ];
 
         shellHook = ''

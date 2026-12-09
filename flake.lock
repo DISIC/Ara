@@ -34,10 +34,27 @@
         "type": "github"
       }
     },
+    "nixpkgs-yarn": {
+      "locked": {
+        "lastModified": 1777120383,
+        "narHash": "sha256-9ytSm9k8x/fui0CqE+BzlWehBnEa0MyDHlaDGBWd9+Y=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "a3e7180cdbcb23b43e25d49637020dd62fd181c9",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "a3e7180cdbcb23b43e25d49637020dd62fd181c9",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "flake-utils": "flake-utils",
-        "nixpkgs": "nixpkgs"
+        "nixpkgs": "nixpkgs",
+        "nixpkgs-yarn": "nixpkgs-yarn"
       }
     },
     "systems": {
