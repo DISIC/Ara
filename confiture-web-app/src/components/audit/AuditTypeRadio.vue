@@ -14,7 +14,7 @@ const props = defineProps<{
   label: string;
   tag?: string;
   auditReference: AuditReference;
-  describedBy: string;
+  describedBy?: string;
 }>();
 
 defineEmits(["update:modelValue"]);
@@ -32,7 +32,7 @@ const id = useId();
 const getGoalId = (_goal: string, i: number) => `goal-${i}-${id}`;
 // String used to describe input with goals, requirement and error if any
 const ariaDescribedBy = computed(() =>
-  `${props.describedBy} ${props.goals.map(getGoalId).join(" ")} ${props.isError ? " audit-type-error" : ""}`
+  `${props.describedBy ?? ""} ${props.goals.map(getGoalId).join(" ")} ${props.isError ? " audit-type-error" : ""}`
 );
 
 const isChecked = computed(() => props.value === props.modelValue);
@@ -88,7 +88,7 @@ const isChecked = computed(() => props.value === props.modelValue);
         <ul class="fr-m-0 fr-mb-2w fr-p-0">
           <li
             v-for="(goal, i) in goals"
-            :id="getGoalId(i)"
+            :id="getGoalId(goal, i)"
             :key="goal"
             class="list-item fr-pb-0"
             :class="{ 'fr-mb-2v': i !== goals.length - 1 }"

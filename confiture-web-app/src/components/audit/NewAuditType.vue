@@ -11,7 +11,7 @@ import AuditTypeRadio from "./AuditTypeRadio.vue";
 
 const props = defineProps<{
   auditType: string | null;
-  auditReference: AuditReference | null;
+  auditReference: AuditReference;
   procedureName: string;
 }>();
 
@@ -23,8 +23,6 @@ const emit = defineEmits<{
 const procedureName = ref(props.procedureName ?? "");
 
 const auditType = ref(props.auditType ?? null);
-
-const auditReference = ref(props.auditReference ?? null);
 
 const fullAudit = {
   value: AuditType.FULL,
@@ -70,8 +68,6 @@ function submitAuditType() {
 function goToPreviousStep() {
   emit("previous");
 }
-
-defineExpose({ procedureName, auditReference, auditType });
 
 // Dev mode
 const isDevMode = useDevMode();
@@ -145,10 +141,10 @@ function fillSettings() {
       id="procedure-name"
       v-model="procedureName"
       class="fr-mb-6w"
-      :label="LABEL_FIELD[auditReference || AuditReference.RGAA_4]"
-      :hint="HINT_LABEL_FIELD[auditReference || AuditReference.RGAA_4]"
+      :label="LABEL_FIELD[auditReference]"
+      :hint="HINT_LABEL_FIELD[auditReference]"
       required
-      :validation="[REQUIRED(`Champ obligatoire. Saisissez le ${lowerFirst(LABEL_FIELD[auditReference || AuditReference.RGAA_4])}.`)]"
+      :validation="[REQUIRED(`Champ obligatoire. Saisissez le ${lowerFirst(LABEL_FIELD[auditReference])}.`)]"
     />
 
     <div class="actions">
