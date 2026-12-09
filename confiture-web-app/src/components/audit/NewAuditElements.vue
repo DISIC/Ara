@@ -9,14 +9,14 @@ import { useAccountStore } from "../../store";
 import { AuditReference, PageElements } from "../../types";
 import DsfrRichCheckbox from "../ui/DsfrRichCheckbox.vue";
 
-const LABEL = {
+const LABELS_BY_REFERENCE = {
   [AuditReference.RGAA_4]: "Le site ou le service à auditer contient",
   [AuditReference.RGAA_5_Web]: "Le site ou le service à auditer contient",
   [AuditReference.RGAA_5_Mobile]: "L'application ou le service à auditer contient",
   [AuditReference.RGAA_5_Document]: "Le document à auditer contient"
 };
 
-const staticElements = {
+const PAGE_ELEMENTS_BY_REFERENCE = {
   [AuditReference.RGAA_4]: [
     {
       label: "Images",
@@ -104,7 +104,7 @@ const staticElements = {
 
 const props = defineProps<{
   pageElements: PageElements;
-  auditReference: AuditReference | null;
+  auditReference: AuditReference;
 }>();
 
 const emit = defineEmits<{
@@ -128,7 +128,7 @@ function submitAuditElements() {
 }
 
 const pageElements = ref(
-  staticElements[props.auditReference || AuditReference.RGAA_4].map((el) => ({
+  PAGE_ELEMENTS_BY_REFERENCE[props.auditReference].map((el) => ({
     ...el,
     value: props.pageElements[el.key as keyof PageElements] ?? false
   }))
@@ -138,7 +138,7 @@ const pageElements = ref(
 <template>
   <form @submit.prevent="submitAuditElements">
     <div class="fr-mb-6w wrapper">
-      <p class="fr-mb-2w">{{ LABEL[auditReference || AuditReference.RGAA_4] }}</p>
+      <p class="fr-mb-2w">{{ LABELS_BY_REFERENCE[auditReference] }}</p>
 
       <ul class="fr-p-0 fr-m-0 checkboxes">
         <li v-for="(el, i) in pageElements" :key="i">
@@ -174,11 +174,7 @@ const pageElements = ref(
         Valider les paramètres
       </button>
 
-      <button
-        v-else
-        type="submit"
-        class="fr-btn fr-btn--icon-right fr-icon-arrow-right-s-line"
-      >
+      <button v-else type="submit" class="fr-btn fr-btn--icon-right fr-icon-arrow-right-s-line">
         Étape suivante
       </button>
     </div>
