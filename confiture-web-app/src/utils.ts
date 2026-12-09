@@ -79,25 +79,26 @@ export function formatStatus(
   return FORMATTED_STATUS[status];
 }
 
+// TODO: do not use magic values and instead use size from reference JSON
 const CRITERIA_COUNT: Record<AuditReference, Record<AuditType, number>> = {
   [AuditReference.RGAA_4]: {
     [AuditType.FAST]: 25,
-    [AuditType.COMPLEMENTARY]: 50, // UNUSED
+    [AuditType.COMPLEMENTARY]: 50,
     [AuditType.FULL]: 106
   },
   [AuditReference.RGAA_5_Web]: {
     [AuditType.FAST]: 35,
-    [AuditType.COMPLEMENTARY]: 50, // UNUSED
+    [AuditType.COMPLEMENTARY]: 0, // UNUSED
     [AuditType.FULL]: 142
   },
   [AuditReference.RGAA_5_Mobile]: {
     [AuditType.FAST]: 29,
-    [AuditType.COMPLEMENTARY]: 50, // UNUSED
+    [AuditType.COMPLEMENTARY]: 0, // UNUSED
     [AuditType.FULL]: 115
   },
   [AuditReference.RGAA_5_Document]: {
     [AuditType.FAST]: 10,
-    [AuditType.COMPLEMENTARY]: 50, // UNUSED
+    [AuditType.COMPLEMENTARY]: 0, // UNUSED
     [AuditType.FULL]: 38
   }
 };
@@ -120,8 +121,8 @@ export function getAuditStatus(report: AuditReport): string {
 
   if (
     report.results.filter((r) => r.pageId !== transversePageId).length !==
-      getCriteriaCount(report.auditType, report.auditReference) *
-        (report.context.samples.length - 1) ||
+    getCriteriaCount(report.auditType, report.auditReference) *
+    (report.context.samples.length - 1) ||
     report?.results
       .filter((r) => r.pageId !== transversePageId)
       .some((r) => r.status === CriteriumResultStatus.NOT_TESTED)
@@ -329,7 +330,7 @@ export function getAuditReference(auditReference: AuditReference | undefined, sh
   return "Web";
 }
 
-export function getAuditType(auditType: AuditType) {
+export function formatAuditType(auditType: AuditType) {
   if (auditType === AuditType.FULL) {
     return "Complet";
   }
@@ -337,7 +338,7 @@ export function getAuditType(auditType: AuditType) {
   return "Partiel";
 }
 
-export function getRgaaVersion(auditReference: AuditReference | undefined | null): string {
+export function formatRgaaVersion(auditReference: AuditReference): string {
   // RGAA 4 by default
   if (!auditReference) {
     return "RGAA 4";

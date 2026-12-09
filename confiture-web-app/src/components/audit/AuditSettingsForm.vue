@@ -7,7 +7,7 @@ import { EMAIL, REQUIRED } from "../../composables/validation";
 import router from "../../router";
 import { useAccountStore } from "../../store/account";
 import { Audit, AuditPage, AuditReference, AuditType, UpdateAuditRequestData } from "../../types";
-import { formatEmail, getAuditReference, getAuditType, getRgaaVersion } from "../../utils";
+import { formatEmail, getAuditReference, formatAuditType, formatRgaaVersion } from "../../utils";
 import BackLink from "../ui/BackLink.vue";
 import DsfrField from "../ui/DsfrField.vue";
 import TopLink from "../ui/TopLink.vue";
@@ -128,7 +128,7 @@ const currentProcedureName = procedureName.value;
   <FormWithValidation class="content" @submit="onSubmit">
     <h1 class="fr-mb-3v">Paramètres de l’audit</h1>
     <p class="fr-text--xl fr-mb-3v">{{ currentProcedureName }}</p>
-    <p class="fr-text--md fr-mb-6w reference">{{ getAuditReference(audit.auditReference) }} &bull; {{ getAuditType(audit.auditType) }} &bull; {{ getRgaaVersion(audit.auditReference) }}</p>
+    <p class="fr-text--md fr-mb-6w reference">{{ getAuditReference(audit.auditReference) }} &bull; {{ formatAuditType(audit.auditType) }} &bull; {{ formatRgaaVersion(audit.auditReference) }}</p>
 
     <p class="fr-text--sm fr-mb-3w notice">
       Sauf mentions contraires, tous les champs sont obligatoires.

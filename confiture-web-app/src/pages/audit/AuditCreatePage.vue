@@ -17,7 +17,7 @@ import router from "../../router";
 import { useAuditStore } from "../../store";
 import { useAccountStore } from "../../store/account";
 import { AuditReference, AuditType, CreateAuditRequestData } from "../../types";
-import { captureWithPayloads, getRgaaVersion } from "../../utils";
+import { captureWithPayloads, formatRgaaVersion } from "../../utils";
 
 const leaveModalRef = ref<InstanceType<typeof LeaveModal>>();
 const leaveModalDestination = ref<string>("");
@@ -325,7 +325,7 @@ function setTopicAccordionStatus(
   });
 }
 
-const title = computed(() => `Paramétrer un audit ${audit.value.auditReference && currentStep.value > 0 ? getRgaaVersion(audit.value.auditReference) : ""}`);
+const title = computed(() => `Paramétrer un audit ${audit.value.auditReference && currentStep.value > 0 ? formatRgaaVersion(audit.value.auditReference) : ""}`);
 </script>
 
 <template>
