@@ -38,14 +38,13 @@ defineExpose({
   onSubmit
 });
 
-const audits = [
-  {
-    value: AuditType.FULL
-  },
-  {
-    value: AuditType.FAST
-  }
-];
+const auditTypes = computed(() => [
+  AuditType.FULL,
+  ...props.audit.auditType === AuditType.COMPLEMENTARY
+    ? [AuditType.COMPLEMENTARY]
+    : [],
+  AuditType.FAST
+]);
 
 const LABEL_FIELD = {
   [AuditReference.RGAA_4]: "Nom du site ou du service à auditer",
@@ -148,11 +147,11 @@ const currentProcedureName = procedureName.value;
     <h2 class="fr-h4 fr-mb-3w">Type d’audit</h2>
     <div class="fr-mb-4w audits">
       <AuditTypeRadioShort
-        v-for="type in audits"
-        :key="type.value"
+        v-for="type in auditTypes"
+        :key="type"
         v-model="auditType"
         class="audit-type"
-        :value="type.value"
+        :value="type"
         :audit-reference="audit.auditReference"
         @update:model-value="onChange"
       />
