@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { nextTick, ref, watch } from "vue";
 import { useNotifications } from "../../composables/useNotifications";
-import { URL } from "../../composables/validation";
+import { REQUIRED, URL } from "../../composables/validation";
 import { AuditPage, AuditReference } from "../../types";
 import { URL_REGEX } from "../../utils";
 import DsfrField from "../ui/DsfrField.vue";
@@ -136,6 +136,8 @@ const URL_LABEL = {
   [AuditReference.RGAA_5_Document]: "URL du document si disponible"
 };
 
+const nameValidation = [REQUIRED("Champ obligatoire. Saisissez le nom de la page à auditer.")];
+
 const urlValidation = [
   URL("Format incorrect. Saisissez une URL commençant par https:// ou http://")
 ];
@@ -191,12 +193,14 @@ const urlValidation = [
         </div>
       </div>
 
-      <DsfrField
+      <DsfrFieldWithValidation
         :id="`page-name-${i + 1}`"
         ref="pageNameFieldRefs"
         v-model="page.name"
         :label="LABEL_FIELD[auditReference]"
         class="fr-mt-7w"
+        required
+        :validation="nameValidation"
       />
 
       <DsfrFieldWithValidation
