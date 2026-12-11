@@ -55,6 +55,7 @@ const isChecked = computed(() => props.value === props.modelValue);
           :checked="isChecked"
           required
           :aria-describedby="`${props.describedBy} ${descriptionId} ${(props.isError ? 'audit-reference-error' : '')}`"
+          :data-cy="`audit-reference-${value}`"
           @change="$emit('update:modelValue', ($event.target as HTMLInputElement).value as AuditReference)"
         />
 

@@ -20,7 +20,7 @@ describe("Audit", () => {
     cy.contains("a", "Je réalise un audit").click();
 
     // Choose RGAA 4 audit
-    cy.get("[id='audit-reference-RGAA_4']").check({ force: true });
+    cy.get("[data-cy='audit-reference-RGAA_4']").check({ force: true });
     cy.contains("button", "Étape suivante").click();
 
     // Fill fields
@@ -92,16 +92,13 @@ describe("Audit", () => {
     cy.contains("a", "Je réalise un audit").click();
 
     // Choose RGAA 5 Web audit
-    cy.get("[id='audit-reference-RGAA_5_Web']").check({ force: true });
+    cy.get("[data-cy='audit-reference-RGAA_5_Web']").check({ force: true });
     cy.contains("button", "Étape suivante").click();
 
     // Fill fields
     cy.contains("Audit complet").click();
 
-    cy.contains("Nom du site ou du service")
-      .parent()
-      .find("input")
-      .type(auditJson.procedureName);
+    cy.getByLabel("Nom du site ou du service").type(auditJson.procedureName);
 
     cy.contains("button", "Étape suivante").click();
     cy.contains("button", "Ajouter une page").click();
@@ -162,7 +159,7 @@ describe("Audit", () => {
     cy.contains("a", "Je réalise un audit").click();
 
     // Choose RGAA 5 Web audit
-    cy.get("[id='audit-reference-RGAA_4']").check({ force: true });
+    cy.get("[data-cy='audit-reference-RGAA_4']").check({ force: true });
     cy.contains("button", "Étape suivante").click();
 
     // Fill fields
