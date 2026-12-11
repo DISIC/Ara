@@ -78,7 +78,7 @@ const accountStore = useAccountStore();
 const currentStep = ref(0);
 const steps = computed(() => [
   "Choisissez le référentiel",
-  "Choisissez un type d’audit",
+  "Choisissez le type d’audit",
   sampleStepLabel.value,
   "Indiquez la présence d’éléments spécifiques",
   ...(accountStore.account && accountStore.account.name

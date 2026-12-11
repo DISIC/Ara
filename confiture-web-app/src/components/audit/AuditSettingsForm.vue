@@ -53,6 +53,13 @@ const LABEL_FIELD = {
   [AuditReference.RGAA_5_Document]: "Nom du document ou de l’ensemble de documents à auditer"
 };
 
+const HINT_LABEL_FIELD = {
+  [AuditReference.RGAA_4]: "Exemples : Service-Public, Demande de permis de conduire",
+  [AuditReference.RGAA_5_Web]: "Exemples : Service-Public, Demande de permis de conduire",
+  [AuditReference.RGAA_5_Mobile]: "Exemples : Passe culture, Météo-France",
+  [AuditReference.RGAA_5_Document]: "Exemples : Rapport annuel (ODT), Kit de communication (ensemble de documents PDF)"
+};
+
 const route = useRoute();
 const previousRoute = usePreviousRoute();
 const accountStore = useAccountStore();
@@ -138,7 +145,7 @@ const currentProcedureName = procedureName.value;
       v-model="procedureName"
       class="fr-mb-4w"
       :label="LABEL_FIELD[audit.auditReference]"
-      hint="Exemples&nbsp;: Service-Public, Demande de permis de conduire"
+      :hint="HINT_LABEL_FIELD[audit.auditReference]"
       required
       :validation="[REQUIRED('Champ obligatoire. Saisissez le nom du site ou du service à auditer.')]"
       @update:model-value="onChange"
