@@ -33,10 +33,19 @@ const editor = useEditor({
 onMounted(() => {
   editor.value.commands.setContent(parseDocument(props.document));
 });
+
+/*
+ * Note:
+ * A wrapper (div) is required because Tiptap swaps its root element on unmount
+ * (this comment is here in scripts to avoid inserting an extra VNode with
+ * an HTML comment <!-- -->)
+ */
 </script>
 
 <template>
-  <editor-content :editor="editor" />
+  <div>
+    <editor-content :editor="editor" />
+  </div>
 </template>
 
 <style>
