@@ -112,8 +112,11 @@ const csvExportSizeEstimation = computed(() => {
 const siteUrl = computed(() => {
   if (report.data) {
     return (
-      report.data.procedureUrl ||
-      new URL(report.data.context.samples[1].url).origin
+      report.data.procedureUrl
+      // fallback to the origin of the first page in the sample
+      ?? (report.data.context.samples[1]?.url
+        ? new URL(report.data.context.samples[1].url).origin
+        : null)
     );
   }
 
@@ -122,7 +125,7 @@ const siteUrl = computed(() => {
 
 const reportUrlToCopy =
   window.location.origin +
-    router.resolve({ name: "report", params: { uniqueId } }).fullPath;
+  router.resolve({ name: "report", params: { uniqueId } }).fullPath;
 
 function onOnboardingClose() {
   localStorage.setItem("confiture:seen-onboarding", "true");
@@ -168,10 +171,7 @@ watch(
         label="Copier le lien du rapport"
         constant-width
       />
-      <Dropdown
-        title="Télécharger"
-        :button-props="{ class: 'fr-btn--secondary' }"
-      >
+      <Dropdown title="Télécharger" :button-props="{ class: 'fr-btn--secondary' }">
         <ul role="list" class="fr-p-0 fr-m-0 dropdown-list">
           <li class="dropdown-item dropdown-item--with-meta">
             <a
@@ -191,10 +191,7 @@ watch(
   </div>
 
   <template v-if="report.data">
-    <PageMeta
-      :title="pageTitle"
-      :description="`Découvrez la synthèse de l'audit de ${report.data?.procedureName}.`"
-    />
+    <PageMeta :title="pageTitle" :description="`Découvrez la synthèse de l'audit de ${report.data?.procedureName}.`" />
 
     <OnboardingModal
       ref="onboardingModalRef"
@@ -215,10 +212,7 @@ watch(
         Audit créé le {{ formatDate(report.data.creationDate) }}
       </p>
 
-      <p
-        v-else-if="report.data.publishDate"
-        class="fr-text--sm fr-mb-4w dates"
-      >
+      <p v-else-if="report.data.publishDate" class="fr-text--sm fr-mb-4w dates">
         Audit terminé le {{ formatDate(report.data.publishDate) }}
         <template
           v-if="
@@ -242,18 +236,15 @@ watch(
         <strong>{{ report.data.criteriaCount.total }} critères</strong>
       </p>
       <p class="fr-mb-1v">
-        Référentiel&nbsp;: <strong>{{ report.data.auditReference === AuditReference.RGAA_4 ? REFERENTIAL.RGAA_4 : REFERENTIAL.RGAA_5 }}</strong>
+        Référentiel&nbsp;: <strong>{{ report.data.auditReference === AuditReference.RGAA_4 ? REFERENTIAL.RGAA_4 :
+          REFERENTIAL.RGAA_5 }}</strong>
       </p>
       <p v-if="report.data.context.auditorName" class="fr-mb-1v">
         Auditeur ou auditrice&nbsp;:
         <strong>{{ report.data.context.auditorName }}</strong>
       </p>
       <p v-if="report.data.procedureInitiator">
-        <RouterLink
-          :to="{ name: 'a11y-statement', params: { uniqueId } }"
-          class="fr-link"
-          target="_blank"
-        >
+        <RouterLink :to="{ name: 'a11y-statement', params: { uniqueId } }" class="fr-link" target="_blank">
           Accéder à la déclaration d’accessibilité<span class="fr-sr-only">&nbsp;(nouvelle fenêtre)</span>
         </RouterLink>
       </p>
@@ -261,12 +252,7 @@ watch(
 
     <!-- sticky-top="-0.1px" to prevent "one line background flickering"
       when scrolling the page -->
-    <AraTabs
-      ref="tabsRef"
-      :route="{ name: 'report-full', params: { uniqueId } }"
-      sticky-top="-0.1px"
-      :tabs="tabsData"
-    >
+    <AraTabs ref="tabsRef" :route="{ name: 'report-full', params: { uniqueId } }" sticky-top="-0.1px" :tabs="tabsData">
     </AraTabs>
   </template>
 
