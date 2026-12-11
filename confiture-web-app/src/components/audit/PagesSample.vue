@@ -75,7 +75,7 @@ async function deletePage(i: number) {
   const isWebAudit =
     props.auditReference === AuditReference.RGAA_4
     || props.auditReference === AuditReference.RGAA_5_Web;
-  const description = `${TYPE_LABEL[props.auditReference]} ${pageName ?? ""} ${isWebAudit ? "supprimée" : "supprimé"}`;
+  const description = `${TYPE_LABEL[props.auditReference]} «\u00A0${pageName}\u00A0» ${isWebAudit ? "supprimée" : "supprimé"}`;
   notify("success", undefined, description);
 
   previousField.inputRef?.focus();
