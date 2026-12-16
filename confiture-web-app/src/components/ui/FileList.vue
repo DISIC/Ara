@@ -4,17 +4,9 @@ import { useDialog } from "../../composables/useDialog";
 import { useIsOffline } from "../../composables/useIsOffline";
 import { useNotifications } from "../../composables/useNotifications";
 import { getFileMessage } from "../../enums";
+import { FileListFile } from "../../types";
 import { formatBytes, isImage, sleep } from "../../utils";
 import { getFocusWhenListEmptyKey } from "../audit/get-focus-when-list-empty-key";
-
-export interface FileListFile {
-  filename: string;
-  key: string;
-  mimetype: string;
-  size: number;
-  thumbnailUrl?: string;
-  url: string;
-}
 
 const {
   deleteOnly,

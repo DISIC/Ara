@@ -3,8 +3,6 @@ import jwtDecode from "jwt-decode";
 import { HTTPError } from "ky";
 import { noop } from "lodash-es";
 import baseSlugify from "slugify";
-
-import { FileListFile } from "./components/ui/FileList.vue";
 import {
   AuditReport,
   AuditStatus,
@@ -12,7 +10,8 @@ import {
   AuditTypeString,
   CriterionResultUserImpact,
   CriteriumResultStatus,
-  AuditReference
+  AuditReference,
+  FileListFile
 } from "./types";
 
 const formatter = new Intl.DateTimeFormat("fr-FR", {

@@ -9,12 +9,13 @@ import {
   AuditPage,
   CreateNotCompliantItemData,
   ExampleImageFile,
+  FileListFile,
   NotCompliantItem,
   PatchNotCompliantItemData,
   UpdateNotCompliantItemData
 } from "../../types";
 import { captureWithPayloads, getUploadUrl, slugify } from "../../utils";
-import FileList, { FileListFile } from "../ui/FileList.vue";
+import FileList from "../ui/FileList.vue";
 import CriteriumNotCompliantItem from "./CriteriumNotCompliantItem.vue";
 import { getFocusWhenListEmptyKey } from "./get-focus-when-list-empty-key";
 import LazyAccordion from "./LazyAccordion.vue";

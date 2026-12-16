@@ -26,3 +26,12 @@ export interface TabData {
   component: object;
   componentParams?: object;
 }
+
+export interface FileListFile {
+  filename: string;
+  key: string;
+  mimetype: string;
+  size: number;
+  thumbnailUrl?: string;
+  url: string;
+}

@@ -4,8 +4,9 @@ import { useIsOffline } from "../../composables/useIsOffline";
 
 import { useNotifications } from "../../composables/useNotifications";
 import { getFileMessage } from "../../enums";
+import { FileListFile } from "../../types";
 import { formatBytes, isImage, sleep } from "../../utils";
-import FileList, { FileListFile } from "./FileList.vue";
+import FileList from "./FileList.vue";
 
 interface Props {
   acceptedFormats?: Array<string>;

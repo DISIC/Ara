@@ -1,4 +1,8 @@
 {
+  "exclude": [
+    // FIXME: do not exclude scripts?
+    "scripts"
+  ],
   "compilerOptions": {
     "module": "nodenext",
     "moduleResolution": "nodenext",
