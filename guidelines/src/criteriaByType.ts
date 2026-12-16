@@ -1,20 +1,3 @@
-import { getTopicNumber, getCriteriumNumber } from "guidelines";
-import * as rgaa from "guidelines/data/criteria-RGAA4.json";
-import { AuditType } from "../generated/prisma/client";
-
-interface CriteriumId {
-  topic: number;
-  criterium: number;
-}
-
-// Numbers are strings in the JSON: topic "1", criterion "1.12"
-export const CRITERIA: CriteriumId[] = rgaa.topics.flatMap((topic) =>
-  topic.criteria.map((criterion) => ({
-    topic: getTopicNumber(topic),
-    criterium: getCriteriumNumber(criterion)
-  }))
-);
-
 /**
  * Criteria list for "fast" audits.
  * Source: https://design.numerique.gouv.fr/outils/audit-rapide/
@@ -81,9 +64,3 @@ export const COMPLEMENTARY_CRITERIA = [
   { topic: 13, criterium: 7 },
   { topic: 13, criterium: 8 }
 ];
-
-export const CRITERIA_BY_AUDIT_TYPE: Record<AuditType, CriteriumId[]> = {
-  [AuditType.FULL]: CRITERIA,
-  [AuditType.FAST]: FAST_CRITERIA,
-  [AuditType.COMPLEMENTARY]: COMPLEMENTARY_CRITERIA
-};

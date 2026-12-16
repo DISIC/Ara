@@ -1,7 +1,7 @@
 import {
   AuditListingItemDtoStatus,
   components,
-  CreateDebugAuditDtoAuditType,
+  AuditType,
   CriterionResultDtoStatus,
   paths,
   NotCompliantItemDtoUserImpact
@@ -13,9 +13,9 @@ export type AuditPage = components["schemas"]["PageDto"];
 
 export type PageElements = components["schemas"]["PageElements"];
 
-export { CreateDebugAuditDtoAuditType as AuditType };
+export { AuditType };
 
-export type AuditTypeString = `${CreateDebugAuditDtoAuditType}`;
+export type AuditTypeString = `${AuditType}`;
 
 // FIXME: missing PUBLISHABLE?
 export { AuditListingItemDtoStatus as AuditStatus };

@@ -15,12 +15,11 @@ import {
   ValidationArguments,
   ValidationOptions
 } from "class-validator";
+import { getAllCriteria } from "guidelines";
 import {
   CriterionResultStatus,
   CriterionResultUserImpact
 } from "../../../generated/prisma/client";
-
-import { CRITERIA } from "../../criteria";
 
 /** Validates the criterium property to make sure the criterium exists in the RGAA. */
 export function IsRgaaCriterium(validationOptions?: ValidationOptions) {
@@ -37,7 +36,8 @@ export function IsRgaaCriterium(validationOptions?: ValidationOptions) {
       validator: {
         validate(value: any, args: ValidationArguments) {
           const { topic } = args.object as UpdateResultsItem;
-          return !!CRITERIA.find(
+          // TODO: select audit reference
+          return !!getAllCriteria("RGAA4").find(
             (criterium) =>
               criterium.criterium === value && criterium.topic === topic
           );

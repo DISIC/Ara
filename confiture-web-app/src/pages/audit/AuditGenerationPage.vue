@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useResizeObserver } from "@vueuse/core";
-import { getTopicNumber, RGAA_TOPICS } from "guidelines";
+import { getTopicNumber, getRgaaTopics, getAuditCriteria } from "guidelines";
 import { computed, nextTick, ref, watch } from "vue";
 import { onBeforeRouteLeave } from "vue-router";
 import AraTabs from "../../components/audit/AraTabs.vue";
@@ -12,7 +12,6 @@ import { SummaryCardThemes } from "../../components/SummaryCard.vue";
 import BackLink from "../../components/ui/BackLink.vue";
 import { useAuditStats } from "../../composables/useAuditStats";
 import { useWrappedFetch } from "../../composables/useWrappedFetch";
-import { CRITERIA_BY_AUDIT_TYPE } from "../../criteria";
 import { REFERENTIAL, StaticTabLabel } from "../../enums";
 import {
   useAccountStore,
@@ -66,10 +65,10 @@ const topics = computed(() => {
   }
 
   return (
-    RGAA_TOPICS
+    getRgaaTopics("RGAA4")
       // hide topics not present in audit type
       .filter((topic) => {
-        return CRITERIA_BY_AUDIT_TYPE[auditStore.currentAudit!.auditType!].find(
+        return getAuditCriteria(auditStore.currentAudit!).find(
           (criterium) => criterium.topic === getTopicNumber(topic)
         );
       })

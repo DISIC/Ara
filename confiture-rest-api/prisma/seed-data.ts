@@ -1,5 +1,5 @@
 import { hash } from "bcrypt";
-import { CRITERIA } from "../src/audits/criteria";
+import { getAllCriteria } from "guidelines";
 import { AuditType, CriterionResultStatus, CriterionResultUserImpact } from "../src/generated/prisma/client";
 
 // Accounts (email / password) based on `DATABASE_SEEDS` env variable
@@ -300,7 +300,8 @@ export const rawAudits = [
 ];
 
 // Results for completed audits
-export const rawCriteria = CRITERIA.map((c, i) => {
+// TODO: select audit reference
+export const rawCriteria = getAllCriteria("RGAA4").map((c, i) => {
   const status = [
     CriterionResultStatus.COMPLIANT,
     CriterionResultStatus.NOT_APPLICABLE,

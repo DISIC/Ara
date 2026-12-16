@@ -13,7 +13,7 @@ export interface RgaaTest {
   conditions?: string[];
 }
 
-export interface RgaaReference {
+export interface RgaaWcagReference {
   /** ex: "1.1.1" */
   reference: string;
   /** ex: "Non-text Content" */
@@ -27,7 +27,7 @@ export interface RgaaAppendix {
   particularCases?: string;
   /** Markdown */
   technicalNotes?: string;
-  references?: RgaaReference[];
+  references?: RgaaWcagReference[];
   /** ex: ["H36", "H37"] */
   techniques?: string[];
 }

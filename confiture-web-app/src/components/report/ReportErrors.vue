@@ -253,6 +253,7 @@ const notCompliantItemsIndexes = computed(() => {
           <div v-for="topic in transverseErrors.topics" :key="topic.topic">
             <template v-for="(error, j) in topic.errors" :key="j">
               <ReportErrorCriterium
+                :report="report.data"
                 :error="error"
                 :indexes="notCompliantItemsIndexes"
               />
@@ -290,6 +291,7 @@ const notCompliantItemsIndexes = computed(() => {
         >
           <template v-for="(error, k) in topic.errors" :key="k">
             <ReportErrorCriterium
+              :report="report.data"
               :error="error"
               :indexes="notCompliantItemsIndexes"
             />

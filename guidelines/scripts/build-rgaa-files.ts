@@ -4,7 +4,7 @@
  * and 5 repositories:
  *
  * - criteria-RGAA4.json and criteria-RGAA5-{web,mobile,document}.json, all
- *   using the common structure described in `src/types.ts`;
+ *   using the common structure described in `rgaa-type.ts`;
  * - methodologies-RGAA4.json: a mapping of RGAA 4 test ids (ex: "1.2.3")
  *   with the associated methodology in Markdown.
  *
@@ -21,9 +21,9 @@ import type {
   RgaaAppendix,
   RgaaCriteria,
   RgaaCriterion,
-  RgaaReference,
+  RgaaWcagReference,
   RgaaTest
-} from "../src/types";
+} from "../src/types/rgaa-types.ts";
 import { exec as execCallback } from "node:child_process";
 import { copyFile, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -129,7 +129,7 @@ function rgaa4NotesToMarkdown(
 }
 
 /** "1.1.1 Non-text Content (A)" -> { reference, title, level } */
-function parseRgaa4WcagReference(wcag: string): RgaaReference {
+function parseRgaa4WcagReference(wcag: string): RgaaWcagReference {
   const match = wcag.match(/^(\S+)\s+(.+?)\s+\((A{1,3})\)$/);
   if (!match) {
     return { reference: wcag };

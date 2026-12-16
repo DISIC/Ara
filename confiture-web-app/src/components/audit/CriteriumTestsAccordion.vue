@@ -14,8 +14,13 @@ const testsHtml = props.criterium.tests.map((test) =>
   )
 );
 
-const methodologiesHtml = props.criterium.tests.map((test) =>
-  marked.parse(getTestMethodology(test.number) ?? "")
+const methodologiesHtml = props.criterium.tests.map(
+  function (test) {
+    // TODO: select audit reference
+    // const reference = auditStore.currentAudit.auditReference;
+    const reference = "RGAA4";
+    return marked.parse(getTestMethodology(test.number, reference) ?? "");
+  }
 );
 </script>
 
@@ -31,6 +36,7 @@ const methodologiesHtml = props.criterium.tests.map((test) =>
       </div>
 
       <LazyAccordion
+        v-if="methodologiesHtml[i]"
         :title="`Méthodologie du test ${test.number}`"
         :class="{ 'fr-mb-4w': i !== criterium.tests.length - 1 }"
       >

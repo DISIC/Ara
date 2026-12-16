@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import { RgaaCriterion } from "guidelines";
+import { getLinkedCriteria, RgaaCriterion } from "guidelines";
 import { debounce } from "lodash-es";
 import { marked } from "marked";
 import { computed, ref } from "vue";
 import { useFileHandler } from "../../composables/useFileHandler";
 import { useIsOffline } from "../../composables/useIsOffline";
 import { useNotifications } from "../../composables/useNotifications";
-import { LINKED_CRITERIA } from "../../criteria";
 import { DEFAULT_NOTIFICATION_ERROR_DESCRIPTION, DEFAULT_NOTIFICATION_ERROR_TITLE } from "../../enums";
 import { useAuditStore, useFiltersStore, useResultsStore } from "../../store";
 import {
@@ -229,8 +228,10 @@ const showTransverseStatus = computed(() => {
 
 // Check status of linked parent criterium
 const parentCriterium = computed(() => {
-  for (const key in LINKED_CRITERIA) {
-    if (!LINKED_CRITERIA[key].includes(`${props.topicNumber}.${props.criteriumNumber}`)) {
+  // TODO: select audit reference (auditStore.currentAudit?.auditReference)
+  const linkedCriteria = getLinkedCriteria("RGAA4");
+  for (const key in linkedCriteria) {
+    if (!linkedCriteria[key].includes(`${props.topicNumber}.${props.criteriumNumber}`)) {
       continue;
     }
 
@@ -348,8 +349,8 @@ const parentCriterium = computed(() => {
           && transverseNotCompliantItems.length"
       >
         <div
-          v-for="(notCompliantItem, i) in transverseNotCompliantItems"
-          :key="i"
+          v-for="(notCompliantItem) in transverseNotCompliantItems"
+          :key="notCompliantItem.id"
           class="criterium-transverse-notice-separator"
         >
           <p v-if="notCompliantItem.title" class="fr-h3 fr-mt-3v">{{ notCompliantItem.title }}</p>

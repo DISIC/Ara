@@ -3,7 +3,7 @@ import { findCriterion } from "guidelines";
 import { chunk, orderBy } from "lodash-es";
 import { marked } from "marked";
 import { computed } from "vue";
-import { CriterionResultUserImpact, ReportCriteriumResult } from "../../types";
+import { AuditReport, CriterionResultUserImpact, ReportCriteriumResult } from "../../types";
 import {
   formatUserImpact,
   getUploadUrl,
@@ -12,6 +12,7 @@ import {
 import TiptapRenderer from "../tiptap/TiptapRenderer.vue";
 
 const { error, indexes } = defineProps<{
+  report: AuditReport;
   error: ReportCriteriumResult;
   indexes: {
     index: number;
@@ -20,8 +21,10 @@ const { error, indexes } = defineProps<{
 }>();
 
 function getCriteriumTitle(topicNumber: number, criteriumNumber: number) {
+  // TODO: select audit reference (report.auditReference)
+  const reference = "RGAA4";
   return marked.parseInline(
-    findCriterion(topicNumber, criteriumNumber)?.title ?? ""
+    findCriterion(topicNumber, criteriumNumber, reference)?.title ?? ""
   );
 }
 

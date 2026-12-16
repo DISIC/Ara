@@ -1,6 +1,6 @@
 import { Body, Controller, Post } from "@nestjs/common";
+import { getAllCriteria } from "guidelines";
 import { nanoid } from "nanoid";
-import { CRITERIA } from "./audits/criteria";
 import { AuthService } from "./auth/auth.service";
 import {
   CriterionResultStatus,
@@ -198,7 +198,8 @@ export class TestsController {
       await Promise.all(
         [completedAudit.transverseElementsPage, ...auditPages].flatMap((p) =>
 
-          CRITERIA.map((c, i) => {
+          // TODO: select audit reference
+          getAllCriteria("RGAA4").map((c, i) => {
             const status = [
               CriterionResultStatus.COMPLIANT,
               CriterionResultStatus.NOT_APPLICABLE,
@@ -237,7 +238,8 @@ export class TestsController {
       );
     }
     else {
-      const criteria = CRITERIA[0];
+      // TODO: select audit reference
+      const criteria = getAllCriteria("RGAA4")[0];
 
       await this.prisma.criterionResult.create({
         data: {

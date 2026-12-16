@@ -1,7 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { PrismaPromise } from "@prisma/client/runtime/client";
-import { getTopicNumber } from "guidelines";
-import * as RGAA from "guidelines/data/criteria-RGAA4.json";
+import { getAuditCriteria, getRgaaTopics, getTopicNumber } from "guidelines";
 import _, { intersectionBy, isEqual, omit, orderBy, partition, pick, setWith, sortBy, uniqBy } from "lodash";
 import { nanoid } from "nanoid";
 import sharp from "sharp";
@@ -9,7 +8,6 @@ import sharp from "sharp";
 import { AuthService } from "../auth/auth.service";
 import {
   Audit,
-  AuditType,
   CriterionResult,
   CriterionResultStatus,
   CriterionResultUserImpact,
@@ -17,7 +15,6 @@ import {
 } from "../generated/prisma/client";
 import { PrismaService } from "../prisma.service";
 import { slugify } from "../utils";
-import { CRITERIA_BY_AUDIT_TYPE } from "./criteria";
 import { AuditListingItemDto } from "./dto/audit-listing-item.dto";
 import { AuditReportDto } from "./dto/audit-report.dto";
 import { AuditDto } from "./dto/entities/audit.dto";
@@ -153,7 +150,7 @@ export class AuditService {
       ...(data.pageElements.table ? [] : [5]),
       ...(data.pageElements.form ? [] : [11])
     ];
-    const criteria = CRITERIA_BY_AUDIT_TYPE[newAudit.auditType].filter(
+    const criteria = getAuditCriteria(newAudit).filter(
       ({ topic }) => topicNumbers.includes(topic)
     );
 
@@ -269,7 +266,7 @@ export class AuditService {
     // We do not create every empty criterion result rows in the db when creating pages.
     // Instead we return the results in the database and fill missing criteria with placeholder data.
     return [audit.transverseElementsPage, ...pages].flatMap((page) =>
-      this.getResultsWithPlaceholders(page.id, audit.auditType, existingResults)
+      this.getResultsWithPlaceholders(page.id, audit, existingResults)
     );
   }
 
@@ -283,8 +280,10 @@ export class AuditService {
    * [r1, r2, r4] -> [r1, r2, r3 (filler), r4, r5 (filler), ..., r106 (filler)]
    * ```
    */
-  private getResultsWithPlaceholders(pageId: number, auditType: AuditType, existingResults: CriterionResultDto[]): CriterionResultDto[] {
-    return CRITERIA_BY_AUDIT_TYPE[auditType].map((criterion) => {
+  // TODO: select audit reference
+  // (auditTypeAndReference: Pick<Audit, "auditType" | "auditReference">)
+  private getResultsWithPlaceholders(pageId: number, auditTypeAndReference: Pick<Audit, "auditType">, existingResults: CriterionResultDto[]): CriterionResultDto[] {
+    return getAuditCriteria(auditTypeAndReference).map((criterion) => {
       const existingResult = existingResults.find(
         (result) =>
           result.pageId === pageId &&
@@ -378,7 +377,7 @@ export class AuditService {
     }
 
     // add placeholder results
-    page.results = this.getResultsWithPlaceholders(page.id, audit.auditType, page.results);
+    page.results = this.getResultsWithPlaceholders(page.id, audit, page.results);
 
     return page;
   }
@@ -1160,7 +1159,7 @@ export class AuditService {
 
     const results = await this.getAuditResults(audit);
 
-    const totalCriteriaCount = CRITERIA_BY_AUDIT_TYPE[audit.auditType].length;
+    const totalCriteriaCount = getAuditCriteria(audit).length;
 
     const {
       compliantCriteria,
@@ -1308,11 +1307,11 @@ export class AuditService {
           percentage: (notCompliantCriteria.length / totalCriteriaCount) * 100
         }
       },
-
-      topicDistributions: RGAA.topics
+      // TODO: select audit reference (report.auditReference)
+      topicDistributions: getRgaaTopics("RGAA4")
         .map((t) => {
           const topicNumber = getTopicNumber(t);
-          const total = CRITERIA_BY_AUDIT_TYPE[audit.auditType].filter(
+          const total = getAuditCriteria(audit).filter(
             (c) => c.topic === topicNumber
           ).length;
 
@@ -1380,7 +1379,7 @@ export class AuditService {
           page: {
             auditUniqueId: audit.editUniqueId
           },
-          OR: CRITERIA_BY_AUDIT_TYPE[audit.auditType]
+          OR: getAuditCriteria(audit)
         },
         include: {
           exampleImages: true,
@@ -1390,7 +1389,7 @@ export class AuditService {
       this.prisma.criterionResult.findMany({
         where: {
           pageId: audit.transverseElementsPageId,
-          OR: CRITERIA_BY_AUDIT_TYPE[audit.auditType]
+          OR: getAuditCriteria(audit)
         },
         include: {
           exampleImages: true,
@@ -1478,12 +1477,12 @@ export class AuditService {
         status: {
           not: CriterionResultStatus.NOT_TESTED
         },
-        OR: CRITERIA_BY_AUDIT_TYPE[audit.auditType]
+        OR: getAuditCriteria(audit)
       }
     });
 
     const expectedCount =
-      CRITERIA_BY_AUDIT_TYPE[audit.auditType].length * audit.pages.length;
+      getAuditCriteria(audit).length * audit.pages.length;
 
     return testedCount === expectedCount;
   }
@@ -1827,7 +1826,7 @@ export class AuditService {
 
       const pagesResults = a.pages.flatMap((p) => p.results);
       const actualResults = pagesResults.filter((r) =>
-        CRITERIA_BY_AUDIT_TYPE[a.auditType].find(
+        getAuditCriteria(a).find(
           (e) => e.topic === r.topic && e.criterium === r.criterium
         )
       );
@@ -1835,7 +1834,7 @@ export class AuditService {
         actualResults.filter(
           (r) => r.status !== CriterionResultStatus.NOT_TESTED
         ).length /
-        (CRITERIA_BY_AUDIT_TYPE[a.auditType].length * a.pages.length);
+        (getAuditCriteria(a).length * a.pages.length);
 
       let complianceLevel = null;
 
@@ -1852,7 +1851,7 @@ export class AuditService {
           return acc;
         }, {});
 
-        const results2 = CRITERIA_BY_AUDIT_TYPE[a.auditType].map(
+        const results2 = getAuditCriteria(a).map(
           (c) => resultsGroupedById[`${c.topic}.${c.criterium}`] ?? null
         );
 
@@ -1884,7 +1883,7 @@ export class AuditService {
 
       const auditIsComplete =
         actualResults.length ===
-          CRITERIA_BY_AUDIT_TYPE[a.auditType].length * a.pages.length &&
+          getAuditCriteria(a).length * a.pages.length &&
         actualResults.every((r) => r.status !== "NOT_TESTED");
 
       return {

@@ -1,13 +1,13 @@
 import {
   getCriteriumNumber,
   getTopicNumber,
-  RGAA_TOPICS,
+  getRgaaTopics,
   RgaaCriterion,
-  RgaaTopic
+  RgaaTopic,
+  getAuditCriteria
 } from "guidelines";
 import { defineStore } from "pinia";
-import { CRITERIA_BY_AUDIT_TYPE } from "../criteria";
-import { AuditType, CriteriumResultStatus } from "../types";
+import { CriteriumResultStatus } from "../types";
 import { useAuditStore } from "./audit";
 import { useResultsStore } from "./results";
 
@@ -44,11 +44,11 @@ export const useFiltersStore = defineStore("filters", {
     filteredTopics(): FilteredTopic[] {
       const resultStore = useResultsStore();
       const auditStore = useAuditStore();
-      const auditType = auditStore.currentAudit?.auditType ?? AuditType.FULL;
       const search = this.search.toLowerCase();
 
       // Add numeric topic/criterium ids (used by audit results) and status
-      let filteredTopics: FilteredTopic[] = RGAA_TOPICS.map((t) => {
+      // TODO: select audit reference (auditStore.currentAudit.auditReference)
+      let filteredTopics: FilteredTopic[] = getRgaaTopics("RGAA4").map((t) => {
         const topicNumber = getTopicNumber(t);
         return {
           ...t,
@@ -97,7 +97,9 @@ export const useFiltersStore = defineStore("filters", {
         criteria: t.criteria.filter(
           (c) =>
             // audit type filter
-            !!CRITERIA_BY_AUDIT_TYPE[auditType].find(
+            // FIXME: check if a fallback is needed
+            // "auditStore.currentAudit?.auditType ?? AuditType.FULL;"
+            !!getAuditCriteria(auditStore.currentAudit!).find(
               (fc) =>
                 fc.criterium === c.criteriumNumber && fc.topic === t.topicNumber
             ) &&
