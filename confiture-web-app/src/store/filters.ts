@@ -48,7 +48,7 @@ export const useFiltersStore = defineStore("filters", {
 
       // Add numeric topic/criterium ids (used by audit results) and status
       // TODO: select audit reference (auditStore.currentAudit.auditReference)
-      let filteredTopics: FilteredTopic[] = getRgaaTopics("RGAA4").map((t) => {
+      let filteredTopics: FilteredTopic[] = getRgaaTopics("RGAA_4").map((t) => {
         const topicNumber = getTopicNumber(t);
         return {
           ...t,

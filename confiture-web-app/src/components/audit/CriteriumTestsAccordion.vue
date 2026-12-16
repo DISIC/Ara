@@ -18,7 +18,7 @@ const methodologiesHtml = props.criterium.tests.map(
   function (test) {
     // TODO: select audit reference
     // const reference = auditStore.currentAudit.auditReference;
-    const reference = "RGAA4";
+    const reference = "RGAA_4";
     return marked.parse(getTestMethodology(test.number, reference) ?? "");
   }
 );

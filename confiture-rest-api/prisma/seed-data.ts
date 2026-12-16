@@ -301,7 +301,7 @@ export const rawAudits = [
 
 // Results for completed audits
 // TODO: select audit reference
-export const rawCriteria = getAllCriteria("RGAA4").map((c, i) => {
+export const rawCriteria = getAllCriteria("RGAA_4").map((c, i) => {
   const status = [
     CriterionResultStatus.COMPLIANT,
     CriterionResultStatus.NOT_APPLICABLE,

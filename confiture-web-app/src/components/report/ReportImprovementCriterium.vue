@@ -1,7 +1,11 @@
 <script setup lang="ts">
-import { findCriterion, RgaaReference } from "guidelines";
+import { findCriterion } from "guidelines";
 import { marked } from "marked";
-import { AuditReport, CriteriumResultStatus } from "../../types";
+import {
+  AuditReferenceString,
+  AuditReport,
+  CriteriumResultStatus
+} from "../../types";
 import { formatStatus, isTiptapDocumentEmpty } from "../../utils";
 import TiptapRenderer from "../tiptap/TiptapRenderer.vue";
 
@@ -16,7 +20,7 @@ defineProps<{
 function getCriteriumTitle(
   topicNumber: number,
   criteriumNumber: number,
-  reference: RgaaReference
+  reference: AuditReferenceString
 ) {
   return marked.parseInline(
     findCriterion(topicNumber, criteriumNumber, reference)?.title ?? ""
@@ -31,7 +35,7 @@ function getCriteriumTitle(
   <div>
     <p class="fr-text--lg fr-text--bold criterium-title fr-mb-2w">
       {{ topic }}.{{ criterium }}&nbsp;–
-      <span v-html="getCriteriumTitle(topic, criterium, 'RGAA4')" />
+      <span v-html="getCriteriumTitle(topic, criterium, 'RGAA_4')" />
     </p>
 
     <p

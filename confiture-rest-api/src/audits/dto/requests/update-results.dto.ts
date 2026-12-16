@@ -37,7 +37,7 @@ export function IsRgaaCriterium(validationOptions?: ValidationOptions) {
         validate(value: any, args: ValidationArguments) {
           const { topic } = args.object as UpdateResultsItem;
           // TODO: select audit reference
-          return !!getAllCriteria("RGAA4").find(
+          return !!getAllCriteria("RGAA_4").find(
             (criterium) =>
               criterium.criterium === value && criterium.topic === topic
           );

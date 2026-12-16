@@ -130,7 +130,7 @@ export class DebugController {
         await Promise.all(
           [audit.transverseElementsPage, ...audit.pages].flatMap((p) =>
             // TODO: select audit reference
-            getAllCriteria("RGAA4").map((c, i) => {
+            getAllCriteria("RGAA_4").map((c, i) => {
               const status = [
                 CriterionResultStatus.COMPLIANT,
                 CriterionResultStatus.NOT_APPLICABLE,

@@ -65,7 +65,7 @@ const topics = computed(() => {
   }
 
   return (
-    getRgaaTopics("RGAA4")
+    getRgaaTopics("RGAA_4")
       // hide topics not present in audit type
       .filter((topic) => {
         return getAuditCriteria(auditStore.currentAudit!).find(
@@ -111,7 +111,7 @@ const headerInfos = computed(() => [
           title: "Taux global<br /> de conformité",
           description: auditIsInProgress.value
             ? "Disponible à la fin de l’audit"
-            : REFERENTIAL,
+            : REFERENTIAL.RGAA_4,
           value: auditIsInProgress.value ? 0 : complianceLevel.value,
           unit: "%",
           theme: SummaryCardThemes.Blue,

@@ -229,7 +229,7 @@ const showTransverseStatus = computed(() => {
 // Check status of linked parent criterium
 const parentCriterium = computed(() => {
   // TODO: select audit reference (auditStore.currentAudit?.auditReference)
-  const linkedCriteria = getLinkedCriteria("RGAA4");
+  const linkedCriteria = getLinkedCriteria("RGAA_4");
   for (const key in linkedCriteria) {
     if (!linkedCriteria[key].includes(`${props.topicNumber}.${props.criteriumNumber}`)) {
       continue;
@@ -337,7 +337,6 @@ const parentCriterium = computed(() => {
       </div>
 
       <template v-if="showTransverseComment && transverseComment">
-
         <TiptapRenderer
           :document="transverseComment"
           class="fr-mt-5w"
@@ -350,7 +349,7 @@ const parentCriterium = computed(() => {
       >
         <div
           v-for="(notCompliantItem) in transverseNotCompliantItems"
-          :key="notCompliantItem.id"
+          :key="`tranverse-comment-not-compliant-${notCompliantItem.id}`"
           class="criterium-transverse-notice-separator"
         >
           <p v-if="notCompliantItem.title" class="fr-h3 fr-mt-3v">{{ notCompliantItem.title }}</p>

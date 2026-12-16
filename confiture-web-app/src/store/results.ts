@@ -313,7 +313,7 @@ export const useResultsStore = defineStore("results", {
 
     async updateLinkedCriteria(updates: CriteriumResult[]) {
       // TODO: select audit reference (auditStore.currentAudit?.auditReference)
-      const linkedCriteria = getLinkedCriteria("RGAA4");
+      const linkedCriteria = getLinkedCriteria("RGAA_4");
       const auditStore = useAuditStore();
 
       // update linked criteria if any

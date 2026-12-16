@@ -22,7 +22,7 @@ const { error, indexes } = defineProps<{
 
 function getCriteriumTitle(topicNumber: number, criteriumNumber: number) {
   // TODO: select audit reference (report.auditReference)
-  const reference = "RGAA4";
+  const reference = "RGAA_4";
   return marked.parseInline(
     findCriterion(topicNumber, criteriumNumber, reference)?.title ?? ""
   );

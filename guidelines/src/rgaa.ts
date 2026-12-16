@@ -18,7 +18,10 @@
 //   consumer's tsconfig);
 // - the `with { type: "json" }` import attribute on JSON imports (also
 //   required by Node at runtime).
-import type { AuditType } from "./types/confiture-api.js";
+import type {
+  AuditDtoAuditReference,
+  CreateDebugAuditDtoAuditType
+} from "./types/confiture-api.js";
 import type { RgaaCriteria, RgaaCriterion, RgaaTopic } from "./types/rgaa-types.ts";
 import criteriaRgaa4 from "../data/criteria-RGAA4.json" with { type: "json" };
 import criteriaRgaa5Document from "../data/criteria-RGAA5-document.json" with { type: "json" };
@@ -36,35 +39,33 @@ import {
   linkedCriteriaRgaa5Web
 } from "./linkedCriteria.ts";
 
+/**
+ * `${…}` (not `…`): the generated enum is nominal,
+ * so Prisma string unions (API) would not be assignable to it.
+ */
+type AuditReference = `${AuditDtoAuditReference}`;
+type AuditType = `${CreateDebugAuditDtoAuditType}`;
+
 /** Available criteria sets, one per `data/criteria-<reference>.json` file. */
-export const RGAA_REFERENCES = [
-  "RGAA4",
-  "RGAA5-web",
-  "RGAA5-mobile",
-  "RGAA5-document"
-] as const;
-
-export type RgaaReference = (typeof RGAA_REFERENCES)[number];
-
-const CRITERIA: Record<RgaaReference, RgaaCriteria> = {
-  "RGAA4": criteriaRgaa4,
-  "RGAA5-web": criteriaRgaa5Web,
-  "RGAA5-mobile": criteriaRgaa5Mobile,
-  "RGAA5-document": criteriaRgaa5Document
+const CRITERIA: Record<AuditReference, RgaaCriteria> = {
+  RGAA_4: criteriaRgaa4,
+  RGAA_5_Web: criteriaRgaa5Web,
+  RGAA_5_Mobile: criteriaRgaa5Mobile,
+  RGAA_5_Document: criteriaRgaa5Document
 };
 
 /** Methodologies (markdown) by test number. Only published for RGAA 4. */
 const METHODOLOGIES: Partial<
-  Record<RgaaReference, Record<string, string | undefined>>
+  Record<AuditReference, Record<string, string | undefined>>
 > = {
-  RGAA4: rgaa4Methodologies
+  RGAA_4: rgaa4Methodologies
 };
 
-const LINKED_CRITERIA: Record<RgaaReference, Record<string, string[]>> = {
-  "RGAA4": linkedCriteriaRgaa4,
-  "RGAA5-web": linkedCriteriaRgaa5Web,
-  "RGAA5-mobile": linkedCriteriaRgaa5Mobile,
-  "RGAA5-document": linkedCriteriaRgaa5Document
+const LINKED_CRITERIA: Record<AuditReference, Record<string, string[]>> = {
+  RGAA_4: linkedCriteriaRgaa4,
+  RGAA_5_Web: linkedCriteriaRgaa5Web,
+  RGAA_5_Mobile: linkedCriteriaRgaa5Mobile,
+  RGAA_5_Document: linkedCriteriaRgaa5Document
 };
 
 interface CriteriumId {
@@ -73,7 +74,7 @@ interface CriteriumId {
 }
 
 // Numbers are strings in the JSON: topic "1", criterion "1.12"
-export const FULL_CRITERIA: CriteriumId[] = getRgaaTopics("RGAA4").flatMap((topic) =>
+export const FULL_CRITERIA: CriteriumId[] = getRgaaTopics("RGAA_4").flatMap((topic) =>
   topic.criteria.map((criterion) => ({
     topic: getTopicNumber(topic),
     criterium: getCriteriumNumber(criterion)
@@ -81,17 +82,14 @@ export const FULL_CRITERIA: CriteriumId[] = getRgaaTopics("RGAA4").flatMap((topi
 );
 
 export function getLinkedCriteria(
-  reference: RgaaReference
+  reference: AuditReference
 ): Record<string, string[]> {
   return LINKED_CRITERIA[reference];
 }
 
 export function getAuditCriteria(
   // TODO: select audit reference
-  // auditTypeAndReference: { auditType: `${AuditType}`, auditReference: `${AuditReference}`">
-  // `${AuditType}` (not `AuditType`): the generated enum is nominal, so Prisma
-  // string unions (API) would not be assignable to it.
-  auditTypeAndReference: { auditType: `${AuditType}` }
+  auditTypeAndReference: { auditType: AuditType }
 ): CriteriumId[] {
   // `AuditType` is a TS enum in the generated API types: only its type is
   // usable here (enums are not erasable syntax), hence the string literal keys.
@@ -103,7 +101,7 @@ export function getAuditCriteria(
   return criteriaByType[auditTypeAndReference.auditType];
 };
 
-export function getAllCriteria(reference: RgaaReference) {
+export function getAllCriteria(reference: AuditReference) {
   return getRgaaTopics(reference).flatMap((topic) =>
     topic.criteria.map((criterion) => ({
       topic: getTopicNumber(topic),
@@ -113,7 +111,7 @@ export function getAllCriteria(reference: RgaaReference) {
 }
 
 export function getRgaaTopics(
-  reference: RgaaReference
+  reference: AuditReference
 ): RgaaTopic[] {
   return CRITERIA[reference].topics;
 }
@@ -130,7 +128,7 @@ export function getCriteriumNumber(criterion: RgaaCriterion): number {
 
 export function findTopic(
   topicNumber: number,
-  reference: RgaaReference
+  reference: AuditReference
 ): RgaaTopic | undefined {
   return getRgaaTopics(reference).find(
     (t) => getTopicNumber(t) === topicNumber
@@ -140,7 +138,7 @@ export function findTopic(
 export function findCriterion(
   topicNumber: number,
   criteriumNumber: number,
-  reference: RgaaReference
+  reference: AuditReference
 ): RgaaCriterion | undefined {
   return findTopic(topicNumber, reference)?.criteria.find(
     (c) => getCriteriumNumber(c) === criteriumNumber
@@ -153,7 +151,7 @@ export function findCriterion(
  */
 export function getTestMethodology(
   testNumber: string,
-  reference: RgaaReference
+  reference: AuditReference
 ): string | undefined {
   return METHODOLOGIES[reference]?.[testNumber];
 }

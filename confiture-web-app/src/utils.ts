@@ -11,7 +11,8 @@ import {
   AuditType,
   AuditTypeString,
   CriterionResultUserImpact,
-  CriteriumResultStatus
+  CriteriumResultStatus,
+  AuditReference
 } from "./types";
 
 const formatter = new Intl.DateTimeFormat("fr-FR", {
@@ -78,17 +79,35 @@ export function formatStatus(
   return FORMATTED_STATUS[status];
 }
 
-const CRITERIA_COUNT = {
-  [AuditType.FAST]: 25,
-  [AuditType.COMPLEMENTARY]: 50,
-  [AuditType.FULL]: 106
+// TODO: do not use magic values and instead use size from reference JSON
+const CRITERIA_COUNT: Record<AuditReference, Record<AuditType, number>> = {
+  [AuditReference.RGAA_4]: {
+    [AuditType.FAST]: 25,
+    [AuditType.COMPLEMENTARY]: 50,
+    [AuditType.FULL]: 106
+  },
+  [AuditReference.RGAA_5_Web]: {
+    [AuditType.FAST]: 35,
+    [AuditType.COMPLEMENTARY]: 0, // UNUSED
+    [AuditType.FULL]: 142
+  },
+  [AuditReference.RGAA_5_Mobile]: {
+    [AuditType.FAST]: 29,
+    [AuditType.COMPLEMENTARY]: 0, // UNUSED
+    [AuditType.FULL]: 115
+  },
+  [AuditReference.RGAA_5_Document]: {
+    [AuditType.FAST]: 10,
+    [AuditType.COMPLEMENTARY]: 0, // UNUSED
+    [AuditType.FULL]: 38
+  }
 };
 
 /**
  * Return the number of criteria for a given audit type.
  */
-export function getCriteriaCount(auditType: AuditTypeString): number {
-  return CRITERIA_COUNT[auditType];
+export function getCriteriaCount(auditType: AuditTypeString, auditReference: AuditReference | undefined | null): number {
+  return CRITERIA_COUNT[auditReference ?? AuditReference.RGAA_4][auditType];
 }
 
 /**
@@ -102,8 +121,8 @@ export function getAuditStatus(report: AuditReport): string {
 
   if (
     report.results.filter((r) => r.pageId !== transversePageId).length !==
-      getCriteriaCount(report.auditType) *
-        (report.context.samples.length - 1) ||
+    getCriteriaCount(report.auditType, report.auditReference) *
+    (report.context.samples.length - 1) ||
     report?.results
       .filter((r) => r.pageId !== transversePageId)
       .some((r) => r.status === CriteriumResultStatus.NOT_TESTED)
@@ -298,4 +317,43 @@ export function isImage(file: File | FileListFile) {
   } else if ("mimetype" in file) {
     return file.mimetype.startsWith("image");
   }
+}
+
+export function getAuditReference(auditReference: AuditReference | undefined, short = false): string {
+  if (auditReference === AuditReference.RGAA_5_Document)
+    return "Bureautique";
+
+  if (auditReference === AuditReference.RGAA_5_Mobile) {
+    return short ? "App. mobile" : "Application mobile";
+  }
+
+  return "Web";
+}
+
+export function formatAuditType(auditType: AuditType) {
+  if (auditType === AuditType.FULL) {
+    return "Complet";
+  }
+
+  return "Partiel";
+}
+
+export function formatRgaaVersion(auditReference: AuditReference): string {
+  // RGAA 4 by default
+  if (!auditReference) {
+    return "RGAA 4";
+  }
+
+  return auditReference.substring(0, 6).replace("_", " ");
+}
+
+export function isRgaa5(auditReference: AuditReference | undefined): boolean {
+  return !!auditReference?.startsWith("RGAA_5");
+}
+
+/**
+ * Tells if an audit is not compliant given its reference (RGAA4 or RGAA5) and the number of not compliant criteria with blocking issues
+ */
+export function isAuditRgaa5NotCompliant(auditReference: AuditReference | undefined, blockingCount: number): boolean {
+  return isRgaa5(auditReference) && blockingCount > 0;
 }

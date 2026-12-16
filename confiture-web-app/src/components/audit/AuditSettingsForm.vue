@@ -6,14 +6,14 @@ import { usePreviousRoute } from "../../composables/usePreviousRoute";
 import { EMAIL, REQUIRED } from "../../composables/validation";
 import router from "../../router";
 import { useAccountStore } from "../../store/account";
-import { Audit, AuditPage, AuditType, UpdateAuditRequestData } from "../../types";
-import { formatEmail } from "../../utils";
+import { Audit, AuditPage, AuditReference, AuditType, UpdateAuditRequestData } from "../../types";
+import { formatEmail, getAuditReference, formatAuditType, formatRgaaVersion } from "../../utils";
 import BackLink from "../ui/BackLink.vue";
 import DsfrField from "../ui/DsfrField.vue";
 import TopLink from "../ui/TopLink.vue";
 import DsfrFieldWithValidation from "../validation/DsfrFieldWithValidation.vue";
 import FormWithValidation from "../validation/form-with-validation/FormWithValidation.vue";
-import AuditTypeRadio from "./AuditTypeRadio.vue";
+import AuditTypeRadioShort from "./AuditTypeRadioShort.vue";
 import PagesSample from "./PagesSample.vue";
 
 const props = defineProps<{
@@ -38,29 +38,27 @@ defineExpose({
   onSubmit
 });
 
-const audits = [
-  {
-    value: AuditType.FULL,
-    goals: [
-      "Identifier toutes les erreurs d’accessibilité",
-      "Obtenir un taux global de conformité au RGAA ",
-      "Générer une déclaration d’accessibilité"
-    ],
-    documentation:
-      "https://accessibilite.numerique.gouv.fr/methode/criteres-et-tests/"
-  },
-  {
-    value: AuditType.FAST,
-    goals: ["Identifier les principales erreurs d’accessibilité"],
-    documentation: "https://design.numerique.gouv.fr/outils/audit-rapide/"
-  },
-  {
-    value: AuditType.COMPLEMENTARY,
-    goals: ["Approfondir l’audit 25 critères avec 25 critères supplémentaires"],
-    documentation:
-      "https://design.numerique.gouv.fr/outils/audit-complementaire/"
-  }
-];
+const auditTypes = computed(() => [
+  AuditType.FULL,
+  ...props.audit.auditType === AuditType.COMPLEMENTARY
+    ? [AuditType.COMPLEMENTARY]
+    : [],
+  AuditType.FAST
+]);
+
+const LABEL_FIELD = {
+  [AuditReference.RGAA_4]: "Nom du site ou du service à auditer",
+  [AuditReference.RGAA_5_Web]: "Nom du site ou du service à auditer",
+  [AuditReference.RGAA_5_Mobile]: "Nom de l'application mobile à auditer",
+  [AuditReference.RGAA_5_Document]: "Nom du document ou de l’ensemble de documents à auditer"
+};
+
+const HINT_LABEL_FIELD = {
+  [AuditReference.RGAA_4]: "Exemples : Service-Public, Demande de permis de conduire",
+  [AuditReference.RGAA_5_Web]: "Exemples : Service-Public, Demande de permis de conduire",
+  [AuditReference.RGAA_5_Mobile]: "Exemples : Passe culture, Météo-France",
+  [AuditReference.RGAA_5_Document]: "Exemples : Rapport annuel (ODT), Kit de communication (ensemble de documents PDF)"
+};
 
 const route = useRoute();
 const previousRoute = usePreviousRoute();
@@ -135,18 +133,19 @@ const currentProcedureName = procedureName.value;
 
   <FormWithValidation class="content" @submit="onSubmit">
     <h1 class="fr-mb-3v">Paramètres de l’audit</h1>
-    <p class="fr-text--xl fr-mb-4w">{{ currentProcedureName }}</p>
+    <p class="fr-text--xl fr-mb-3v">{{ currentProcedureName }}</p>
+    <p class="fr-text--md fr-mb-6w reference">{{ getAuditReference(audit.auditReference) }} &bull; {{ formatAuditType(audit.auditType) }} &bull; {{ formatRgaaVersion(audit.auditReference) }}</p>
 
-    <p class="fr-text--sm fr-mb-2w notice">
+    <p class="fr-text--sm fr-mb-3w notice">
       Sauf mentions contraires, tous les champs sont obligatoires.
     </p>
 
     <DsfrFieldWithValidation
       id="procedure-name"
       v-model="procedureName"
-      class="fr-mb-6w"
-      label="Nom du site ou du service audité"
-      hint="Exemples&nbsp;: Service-Public, Demande de permis de conduire"
+      class="fr-mb-4w"
+      :label="LABEL_FIELD[audit.auditReference]"
+      :hint="HINT_LABEL_FIELD[audit.auditReference]"
       required
       :validation="[REQUIRED('Champ obligatoire. Saisissez le nom du site ou du service à auditer.')]"
       @update:model-value="onChange"
@@ -154,21 +153,19 @@ const currentProcedureName = procedureName.value;
 
     <h2 class="fr-h4 fr-mb-3w">Type d’audit</h2>
     <div class="fr-mb-4w audits">
-      <AuditTypeRadio
-        v-for="type in audits"
-        :key="type.value"
+      <AuditTypeRadioShort
+        v-for="type in auditTypes"
+        :key="type"
         v-model="auditType"
         class="audit-type"
-        :value="type.value"
-        :checked="auditType === type.value"
-        :goals="type.goals"
-        :documentation-link="type.documentation"
+        :value="type"
+        :audit-reference="audit.auditReference"
         @update:model-value="onChange"
       />
     </div>
 
-    <h2 class="fr-h4">Échantillon des pages à auditer</h2>
-    <PagesSample ref="pagesSampleRef" v-model="pages" class="fr-mb-3w" />
+    <h2 class="fr-h4">Échantillon audité</h2>
+    <PagesSample ref="pagesSampleRef" v-model="pages" class="fr-mb-3w" :audit-reference="audit.auditReference" />
 
     <div class="fr-mb-6w add-page-button-wrapper">
       <button
@@ -238,6 +235,7 @@ const currentProcedureName = procedureName.value;
   margin: 0 auto;
 }
 
+.reference,
 .notice {
   color: var(--text-mention-grey);
 }

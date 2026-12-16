@@ -4,7 +4,6 @@ import { getAuditCriteria, getRgaaTopics, getTopicNumber } from "guidelines";
 import _, { intersectionBy, isEqual, omit, orderBy, partition, pick, setWith, sortBy, uniqBy } from "lodash";
 import { nanoid } from "nanoid";
 import sharp from "sharp";
-
 import { AuthService } from "../auth/auth.service";
 import {
   Audit,
@@ -29,12 +28,17 @@ import { UpdateStatementDto } from "./dto/requests/update-statement.dto";
 import { FileStorageService } from "./file-storage.service";
 import { AUDIT_PRISMA_SELECT } from "./prisma-selects";
 
+type CriterionResultWithItems = Prisma.CriterionResultGetPayload<{
+  include: { notCompliantItems: true };
+}>;
+
 const AUDIT_EDIT_INCLUDE = {
   environments: true,
   transverseElementsPage: true,
   pages: true,
   sourceAudit: {
     select: {
+      auditReference: true,
       procedureName: true
     }
   },
@@ -97,6 +101,8 @@ export class AuditService {
 
         auditType: data.auditType,
 
+        auditReference: data.auditReference,
+
         auditor: {
           connectOrCreate: {
             create: {
@@ -144,11 +150,19 @@ export class AuditService {
       newAudit.transverseElementsPageId,
       ...newAudit.pages.map((p) => p.id)
     ];
+
     const topicNumbers = [
+      ...(data.pageElements.images ? [] : [1]),
       ...(data.pageElements.frame ? [] : [2]),
+      ...(data.pageElements.colors ? [] : [3]),
       ...(data.pageElements.multimedia ? [] : [4]),
       ...(data.pageElements.table ? [] : [5]),
-      ...(data.pageElements.form ? [] : [11])
+      ...(data.pageElements.links ? [] : [6]),
+      ...(data.pageElements.form ? [] : [11]),
+      ...(data.pageElements.documentation ? [] : [14]),
+      ...(data.pageElements.tools ? [] : [15]),
+      ...(data.pageElements.authentication ? [] : [16]),
+      ...(data.pageElements.communication ? [] : [17])
     ];
     const criteria = getAuditCriteria(newAudit).filter(
       ({ topic }) => topicNumbers.includes(topic)
@@ -1166,7 +1180,8 @@ export class AuditService {
       notCompliantCriteria,
       applicableCriteria,
       notApplicableCriteria,
-      accessibilityRate
+      accessibilityRate,
+      blockingCount
     } = AuditService.groupResultsByStatus(results, audit.transverseElementsPageId);
 
     const report: AuditReportDto = {
@@ -1178,6 +1193,7 @@ export class AuditService {
       procedureInitiator: audit.initiator,
       procedureName: audit.procedureName,
       procedureUrl: audit.procedureUrl,
+      auditReference: audit.auditReference,
       auditType: audit.auditType,
       creationDate: audit.creationDate,
       publishDate: audit.publicationDate,
@@ -1215,6 +1231,7 @@ export class AuditService {
         notApplicable: notApplicableCriteria.length
       },
 
+      blockingCount,
       accessibilityRate,
 
       // FIXME: some of the return data is never asked to the user
@@ -1308,7 +1325,7 @@ export class AuditService {
         }
       },
       // TODO: select audit reference (report.auditReference)
-      topicDistributions: getRgaaTopics("RGAA4")
+      topicDistributions: getRgaaTopics("RGAA_4")
         .map((t) => {
           const topicNumber = getTopicNumber(t);
           const total = getAuditCriteria(audit).filter(
@@ -1399,8 +1416,8 @@ export class AuditService {
     ]).then(results => results.flat());
   }
 
-  public static groupResultsByStatus(results: CriterionResult[], transversePageId: number) {
-    const groupedCriteria = results.reduce<Record<string, CriterionResult[]>>(
+  public static groupResultsByStatus(results: CriterionResultWithItems[], transversePageId: number) {
+    const groupedCriteria = results.reduce<Record<string, CriterionResultWithItems[]>>(
       (acc, c) => {
         const key = `${c.topic}.${c.criterium}`;
         if (acc[key]) {
@@ -1434,6 +1451,12 @@ export class AuditService {
       return criteria.some((c) => isNotCompliant(c));
     });
 
+    const notCompliantBlockingCriteria = applicableCriteria.filter((criteria) => {
+      return criteria.some((c) => isNotCompliant(c) && c.notCompliantItems.some(
+        (i) => i.userImpact === CriterionResultUserImpact.BLOCKING
+      ));
+    });
+
     const notApplicableCriteria = Object.values(groupedCriteria).filter(
       (criteria) => {
         // remove untested transverse criterion
@@ -1451,13 +1474,16 @@ export class AuditService {
         (compliantCriteria.length / applicableCriteria.length) * 100
       ) || 0;
 
+    const blockingCount = notCompliantBlockingCriteria.length;
+
     return {
       groupedCriteria,
       applicableCriteria,
       compliantCriteria,
       notCompliantCriteria,
       notApplicableCriteria,
-      accessibilityRate
+      accessibilityRate,
+      blockingCount
     };
   }
 
@@ -1798,6 +1824,7 @@ export class AuditService {
         isHidden: false
       },
       select: {
+        auditReference: true,
         procedureName: true,
         creationDate: true,
         auditType: true,
@@ -1807,12 +1834,20 @@ export class AuditService {
         transverseElementsPageId: true,
         pages: {
           select: {
-            results: true
+            results: {
+              include: {
+                notCompliantItems: true
+              }
+            }
           }
         },
         transverseElementsPage: {
           select: {
-            results: true
+            results: {
+              include: {
+                notCompliantItems: true
+              }
+            }
           }
         }
       }
@@ -1838,9 +1873,11 @@ export class AuditService {
 
       let complianceLevel = null;
 
+      let blockingCount = 0;
+
       if (progress >= 1) {
         const resultsGroupedById = allResults.reduce<
-          Record<string, CriterionResult[]>
+          Record<string, CriterionResultWithItems[]>
         >((acc, c) => {
           const key = `${c.topic}.${c.criterium}`;
           if (acc[key]) {
@@ -1877,6 +1914,16 @@ export class AuditService {
         complianceLevel = Math.round(
           (compliantCriteria.length / applicableCriteria.length) * 100
         );
+
+        if (a.auditReference?.startsWith("RGAA_5")) {
+          const notCompliantBlockingCriteria = results2.filter((criteria) =>
+            criteria.some((c) => isNotCompliant(c) && c.notCompliantItems.some(
+              (i) => i.userImpact === CriterionResultUserImpact.BLOCKING
+            ))
+          ) ?? [];
+
+          blockingCount = notCompliantBlockingCriteria.length;
+        }
       }
 
       const statementIsPublished = !!a.initiator;
@@ -1889,6 +1936,7 @@ export class AuditService {
       return {
         ...pick(
           a,
+          "auditReference",
           "procedureName",
           "editUniqueId",
           "consultUniqueId",
@@ -1896,6 +1944,7 @@ export class AuditService {
           "auditType"
         ),
         complianceLevel,
+        blockingCount,
         status:
           progress === 0
             ? "NOT_STARTED"
@@ -1934,7 +1983,8 @@ export class AuditService {
     const results = await this.getAuditResults(audit);
 
     const {
-      accessibilityRate
+      accessibilityRate,
+      blockingCount
     } = AuditService.groupResultsByStatus(results, audit.transverseElementsPageId);
 
     const statement: StatementDto = {
@@ -1945,6 +1995,8 @@ export class AuditService {
       publicationDate: audit.publicationDate,
       statementEditionDate: audit.statementEditionDate,
       statementPublicationDate: audit.statementPublicationDate,
+
+      auditReference: audit.auditReference,
 
       auditorName: audit.auditorName,
       auditorEmail: audit.auditorEmail,
@@ -1958,6 +2010,7 @@ export class AuditService {
       procedureUrl: audit.procedureUrl,
 
       accessibilityRate: accessibilityRate,
+      blockingCount: blockingCount,
 
       notCompliantContent: audit.notCompliantContent,
       derogatedContent: audit.derogatedContent,
