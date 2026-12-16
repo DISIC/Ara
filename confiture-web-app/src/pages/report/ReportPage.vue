@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, ref } from "vue";
 import { useRouter } from "vue-router";
 
 import AraTabs from "../../components/audit/AraTabs.vue";
@@ -131,7 +131,9 @@ function onOnboardingClose() {
 // Note: here useWrappedFetch uses onMounted callback
 useWrappedFetch(() => report.fetchReport(uniqueId), false);
 
-watch(
+// TODO: clean Onboarding code (improve or delete code)
+// Onboarding deactivated for the moment
+/* watch(
   () => report.data,
   (report) => {
     if (
@@ -139,15 +141,13 @@ watch(
       getAuditStatus(report) !== AuditStatus.IN_PROGRESS &&
       localStorage.getItem("confiture:seen-onboarding") !== "true"
     ) {
-      // TODO: clean Onboarding code (improve or delete code)
-      // Onboarding deactivated for the moment
-      // onboardingModalRef.value?.show();
+      onboardingModalRef.value?.show();
     }
   },
   // Run after DOM update
   // (as OnboardingModal is rendered under `v-if="report.data"`)
   { flush: "post" }
-);
+); */
 </script>
 
 <template>
