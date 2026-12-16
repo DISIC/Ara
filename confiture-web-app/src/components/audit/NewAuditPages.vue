@@ -2,12 +2,13 @@
 import { nextTick, ref, watch } from "vue";
 
 import { useDevMode } from "../../composables/useDevMode";
-import { AuditPage, AuditType } from "../../types";
+import { AuditPage, AuditReference, AuditType } from "../../types";
 import PagesSample from "../audit/PagesSample.vue";
 import FormWithValidation from "../validation/form-with-validation/FormWithValidation.vue";
 
 const props = defineProps<{
   auditType: AuditType | null;
+  auditReference: AuditReference;
   pages: Omit<AuditPage, "id" | "order">[];
 }>();
 
@@ -54,27 +55,33 @@ function fillSettings() {
     { name: "Contact", url: "https://example.com/contact" }
   ];
 }
+
+const REQUIRED_LABEL = {
+  [AuditReference.RGAA_4]: "Sauf mentions contraires, tous les champs sont obligatoires. L’échantillon doit posséder au moins une page.",
+  [AuditReference.RGAA_5_Web]: "Sauf mentions contraires, tous les champs sont obligatoires. L’échantillon doit posséder au moins une page.",
+  [AuditReference.RGAA_5_Mobile]: "Tous les champs sont obligatoires. L’échantillon doit posséder au moins un écran.",
+  [AuditReference.RGAA_5_Document]: " Sauf mentions contraires, tous les champs sont obligatoires. L’échantillon doit posséder au moins un document."
+};
 </script>
 
 <template>
   <FormWithValidation @submit="submitAuditPages">
-    <div v-if="isDevMode" class="fr-mb-4w">
+    <div v-if="isDevMode" class="fr-mb-3w">
       <button class="fr-btn" type="button" @click="fillSettings">
         [DEV] Remplir les paramètres
       </button>
     </div>
 
     <p class="fr-text--sm notice">
-      Sauf mentions contraires, tous les champs sont obligatoires. Au moins une
-      page à auditer doit être renseignée.
+      {{ REQUIRED_LABEL[props.auditReference] }}
     </p>
 
-    <p v-if="auditType === AuditType.FULL" class="fr-mb-2w">
-      Par défaut nous vous proposons les pages obligatoires prévues par le RGAA
-      quand elles sont disponibles sur le site à auditer.
-    </p>
-
-    <PagesSample ref="pagesSampleRef" v-model="pages" class="fr-mb-3w" />
+    <PagesSample
+      ref="pagesSampleRef"
+      v-model="pages"
+      class="fr-mb-3w"
+      :audit-reference="auditReference"
+    />
 
     <div class="fr-mb-6w add-page-button-wrapper">
       <button
@@ -82,7 +89,9 @@ function fillSettings() {
         class="fr-btn fr-btn--secondary fr-btn--icon-left fr-icon-add-line fr-px-8w"
         @click="addPage"
       >
-        Ajouter une page
+        <span v-if="auditReference === AuditReference.RGAA_5_Document">Ajouter un document</span>
+        <span v-else-if="auditReference === AuditReference.RGAA_5_Mobile">Ajouter un écran</span>
+        <span v-else>Ajouter une page</span>
       </button>
     </div>
 

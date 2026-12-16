@@ -1,15 +1,15 @@
 <script lang="ts" setup>
 import { nextTick, ref, watch } from "vue";
-
 import { useNotifications } from "../../composables/useNotifications";
 import { REQUIRED, URL } from "../../composables/validation";
-import { AuditPage } from "../../types";
+import { AuditPage, AuditReference } from "../../types";
 import { URL_REGEX } from "../../utils";
 import DsfrField from "../ui/DsfrField.vue";
 import DsfrFieldWithValidation from "../validation/DsfrFieldWithValidation.vue";
 
 const props = defineProps<{
   modelValue: Omit<AuditPage, "id" | "order">[];
+  auditReference: AuditReference;
 }>();
 
 const emit = defineEmits<{
@@ -38,6 +38,20 @@ const pageUrlErrors = ref<Array<string | undefined>>(
   props.modelValue.map(() => undefined)
 );
 
+const LABEL_FIELD = {
+  [AuditReference.RGAA_4]: "Nom de la page",
+  [AuditReference.RGAA_5_Web]: "Nom de la page",
+  [AuditReference.RGAA_5_Mobile]: "Nom de l'écran",
+  [AuditReference.RGAA_5_Document]: "Nom du document"
+};
+
+const TYPE_LABEL = {
+  [AuditReference.RGAA_4]: "Page",
+  [AuditReference.RGAA_5_Web]: "Page",
+  [AuditReference.RGAA_5_Mobile]: "Écran",
+  [AuditReference.RGAA_5_Document]: "Document"
+};
+
 watch(
   () => props.modelValue,
   (newValue) => {
@@ -57,11 +71,13 @@ async function deletePage(i: number) {
   await nextTick();
   const previousField =
     i === 0 ? pageNameFieldRefs.value[0] : pageNameFieldRefs.value[i - 1];
-  notify(
-    "success",
-    undefined,
-    `La page ${pageName ? pageName : ""} a bien été supprimée`
-  );
+
+  const isWebAudit =
+    props.auditReference === AuditReference.RGAA_4
+    || props.auditReference === AuditReference.RGAA_5_Web;
+  const description = `${TYPE_LABEL[props.auditReference]} «\u00A0${pageName}\u00A0» ${isWebAudit ? "supprimée" : "supprimé"}`;
+  notify("success", undefined, description);
+
   previousField.inputRef?.focus();
 }
 
@@ -109,13 +125,22 @@ function updatePageOrder(startIndex: number, endIndex: number) {
   // Focus `endIndex` select
   pageOrderSelectRefs.value?.at(endIndex)?.focus();
 
-  positionSuccessMessage.value = `Page déplacée en  position ${
+  positionSuccessMessage.value = `${TYPE_LABEL[props.auditReference]} déplacée en position ${
     endIndex + 1
   } sur ${pages.value.length}`;
 }
 
+const URL_LABEL = {
+  [AuditReference.RGAA_4]: "URL de la page",
+  [AuditReference.RGAA_5_Web]: "URL de la page",
+  [AuditReference.RGAA_5_Document]: "URL du document si disponible"
+};
+
 const nameValidation = [REQUIRED("Champ obligatoire. Saisissez le nom de la page à auditer.")];
-const urlValidation = [REQUIRED("Champ obligatoire. Saisissez l’URL de la page à auditer."), URL("Format incorrect. Saisissez une URL commençant par https:// ou http://")];
+
+const urlValidation = [
+  URL("Format incorrect. Saisissez une URL commençant par https:// ou http://")
+];
 </script>
 
 <template>
@@ -123,11 +148,11 @@ const urlValidation = [REQUIRED("Champ obligatoire. Saisissez l’URL de la page
     <fieldset
       v-for="(page, i) in pages"
       :key="i"
-      class="fr-p-2w fr-p-md-4w page-card"
+      class="fr-p-md-3w page-card"
       :class="{ 'fr-mb-3w': i !== pages.length - 1 }"
     >
       <legend class="page-legend">
-        <h3 class="fr-h6 fr-mb-0">Page {{ i + 1 }}</h3>
+        <h3 class="fr-h6 fr-mb-0">{{ TYPE_LABEL[auditReference] }} {{ i + 1 }}</h3>
       </legend>
 
       <div class="page-right-actions">
@@ -137,12 +162,13 @@ const urlValidation = [REQUIRED("Champ obligatoire. Saisissez l’URL de la page
           type="button"
           @click="deletePage(i)"
         >
-          Supprimer<span class="fr-sr-only">&nbsp;la page {{ i + 1 }}</span>
+          Supprimer
+          <span class="fr-sr-only">&nbsp;la {{ TYPE_LABEL[auditReference].toLowerCase() }} {{ i + 1 }}</span>
         </button>
 
         <div class="fr-select-group fr-mb-0">
           <label class="fr-label fr-sr-only" :for="`page-order-${i}`">
-            Position de la page {{ i + 1 }}
+            Position de la {{ TYPE_LABEL[auditReference].toLowerCase() }} {{ i + 1 }}
           </label>
           <select
             :id="`page-order-${i}`"
@@ -171,17 +197,18 @@ const urlValidation = [REQUIRED("Champ obligatoire. Saisissez l’URL de la page
         :id="`page-name-${i + 1}`"
         ref="pageNameFieldRefs"
         v-model="page.name"
-        label="Nom de la page"
+        :label="LABEL_FIELD[auditReference]"
         class="fr-mt-7w"
+        required
         :validation="nameValidation"
       />
 
       <DsfrFieldWithValidation
+        v-if="auditReference !== AuditReference.RGAA_5_Mobile"
         :id="`page-url-${i + 1}`"
         v-model="page.url"
-        label="URL de la page"
+        :label="`${URL_LABEL[auditReference]} (optionnel)`"
         type="text"
-        required
         :pattern="URL_REGEX"
         :validation="urlValidation"
       >

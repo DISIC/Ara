@@ -13,6 +13,7 @@ import {
   formatBytes,
   formatDate,
   getCriteriaCount,
+  isAuditRgaa5NotCompliant,
   slugify
 } from "../../../utils";
 import AuditProgressBar from "../../audit/AuditProgressBar.vue";
@@ -123,7 +124,7 @@ defineExpose({
     <!-- Type -->
     <p class="fr-mb-0">
       <span class="fr-sr-only">Type&nbsp;</span>
-      {{ getCriteriaCount(audit.auditType) }} critères
+      {{ getCriteriaCount(audit.auditType, audit.auditReference) }} critères
     </p>
 
     <!-- Compliance level / Progression level -->
@@ -137,11 +138,15 @@ defineExpose({
           :class="
             isInProgress || isNotStarted
               ? null
-              : {
-                'fr-badge--green-emeraude': audit.complianceLevel === 100,
-                'fr-badge--new': audit.complianceLevel >= 50,
-                'fr-badge--error': audit.complianceLevel < 50
-              }
+              :
+                (isAuditRgaa5NotCompliant(props.audit.auditReference,
+                                          props.audit.blockingCount) ?
+                                            { 'fr-badge--error': true } :
+                                            {
+                                              'fr-badge--green-emeraude': audit.complianceLevel === 100,
+                                              'fr-badge--new': audit.complianceLevel >= 50,
+                                              'fr-badge--error': audit.complianceLevel < 50
+                                            })
           "
         >
           <span v-if="!isInProgress" class="fr-sr-only">Taux de conformité&nbsp;</span>
@@ -155,13 +160,15 @@ defineExpose({
           v-if="!isInProgress && !isNotStarted"
           class="fr-text--xs fr-mb-0 fr-mt-1v"
         >
-          {{
+          <span v-if="isAuditRgaa5NotCompliant(props.audit.auditReference, props.audit.blockingCount)">Non conforme</span>
+          <span v-else>{{
             audit.complianceLevel === 100
               ? "Totalement conforme"
               : audit.complianceLevel >= 50
                 ? "Partiellement conforme"
                 : "Non conforme"
-          }}
+          }}</span>
+
         </p>
       </div>
       <p v-else class="fr-m-0">
@@ -351,7 +358,7 @@ defineExpose({
 <style scoped>
 .grid {
   display: grid;
-  grid-template-columns: 1.75fr 0.5fr 0.75fr 1.25fr 1.5fr 0.75fr 0.75fr;
+  grid-template-columns: 1.5fr 0.5fr 1fr 1.25fr 1.5fr 0.75fr 0.75fr;
   gap: 1rem;
   align-items: center;
   border: 1px solid var(--border-default-grey);

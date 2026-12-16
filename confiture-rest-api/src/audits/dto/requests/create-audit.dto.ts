@@ -8,7 +8,7 @@ import {
   IsString,
   ValidateNested
 } from "class-validator";
-import { AuditType } from "../../../generated/prisma/client";
+import { AuditReference, AuditType } from "../../../generated/prisma/client";
 
 export class CreateAuditPage {
   /**
@@ -63,9 +63,37 @@ class PageElements {
 
   @IsBoolean()
   frame: boolean;
+
+  @IsBoolean()
+  images: boolean;
+
+  @IsBoolean()
+  documentation: boolean;
+
+  @IsBoolean()
+  tools: boolean;
+
+  @IsBoolean()
+  authentication: boolean;
+
+  @IsBoolean()
+  communication: boolean;
+
+  @IsBoolean()
+  links: boolean;
+
+  @IsBoolean()
+  colors: boolean;
 }
 
 export class CreateAuditDto extends BaseAuditDto {
+  /**
+   * @example "RGAA_4"
+   */
+  @IsString()
+  @IsIn(Object.values(AuditReference))
+  auditReference: AuditReference;
+
   @IsObject()
   @ValidateNested()
   @Type(() => PageElements)

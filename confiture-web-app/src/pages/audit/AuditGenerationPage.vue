@@ -111,7 +111,7 @@ const headerInfos = computed(() => [
           title: "Taux global<br /> de conformité",
           description: auditIsInProgress.value
             ? "Disponible à la fin de l’audit"
-            : REFERENTIAL,
+            : REFERENTIAL.RGAA_4,
           value: auditIsInProgress.value ? 0 : complianceLevel.value,
           unit: "%",
           theme: SummaryCardThemes.Blue,
