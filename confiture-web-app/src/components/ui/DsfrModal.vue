@@ -34,15 +34,38 @@ function onFadedOut() {
   emit("fadedOut");
 }
 
+// DSFR instantiates components asynchronously, in a MutationObserver callback,
+// after they are inserted in the DOM. When the modal has just been mounted,
+// `dsfr(el)` can still be null: wait until the DSFR modal instance exists.
+const MAX_WAIT_FRAMES = 60;
+function whenDsfrModalReady(
+  callback: (modal: { disclose: () => void }) => void,
+  remainingFrames = MAX_WAIT_FRAMES
+) {
+  const el = modalRef.value;
+  if (!el) {
+    return;
+  }
+
+  const modal = dsfr(el)?.modal;
+  if (modal) {
+    callback(modal);
+  } else if (remainingFrames > 0) {
+    requestAnimationFrame(() =>
+      whenDsfrModalReady(callback, remainingFrames - 1)
+    );
+  } else {
+    console.warn("DsfrModal: DSFR modal instance not available", el);
+  }
+}
+
 function show() {
   if (document.activeElement) {
     triggerElement.value = document.activeElement as HTMLElement;
   }
 
-  if (modalRef.value) {
-    modalRef.value.removeEventListener("transitionend", onFadedOut);
-    dsfr(modalRef.value).modal.disclose();
-  }
+  modalRef.value?.removeEventListener("transitionend", onFadedOut);
+  whenDsfrModalReady((modal) => modal.disclose());
 }
 
 function hide(options?: { getElementToFocus?: GetElementToFocusOnConceal }) {
