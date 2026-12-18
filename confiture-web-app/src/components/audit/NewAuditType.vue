@@ -1,6 +1,8 @@
 <script lang="ts" setup>
 import { lowerFirst } from "lodash-es";
 import { ref } from "vue";
+import FullAuditIcon from "../../assets/dsfr-custom-icons/audit-complet.svg?no-inline";
+import PartialAuditIcon from "../../assets/dsfr-custom-icons/audit-partiel.svg?no-inline";
 import { useDevMode } from "../../composables/useDevMode";
 import { REQUIRED } from "../../composables/validation";
 import { AuditReference, AuditType } from "../../types";
@@ -112,6 +114,7 @@ function fillSettings() {
           :tag="fullAudit.tag"
           :label="fullAudit.label"
           :audit-reference="auditReference"
+          :icon-url="FullAuditIcon"
         />
 
         <AuditTypeRadio
@@ -123,6 +126,7 @@ function fillSettings() {
           :is-error="!!error"
           :label="partialAudit.label"
           :audit-reference="auditReference"
+          :icon-url="PartialAuditIcon"
           @update:model-value="auditType = $event"
         />
 

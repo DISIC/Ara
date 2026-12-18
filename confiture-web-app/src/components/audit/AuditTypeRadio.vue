@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, useId } from "vue";
 
-import CodingIcon from "../../assets/dsfr-custom-icons/coding.svg";
 import { AuditReference, AuditType } from "../../types";
 import { getCriteriaCount, formatRgaaVersion } from "../../utils";
 import DsfrArtwork from "../ui/DsfrArtwork.vue";
@@ -15,6 +14,7 @@ const props = defineProps<{
   tag?: string;
   auditReference: AuditReference;
   describedBy?: string;
+  iconUrl: string;
 }>();
 
 defineEmits(["update:modelValue"]);
@@ -54,7 +54,7 @@ const isChecked = computed(() => props.value === props.modelValue);
         ]"
       >{{ tag }}</span>
 
-      <DsfrArtwork class="fr-m-auto" :file-path="CodingIcon" />
+      <DsfrArtwork class="fr-m-auto" :file-path="iconUrl" />
 
     </div>
 

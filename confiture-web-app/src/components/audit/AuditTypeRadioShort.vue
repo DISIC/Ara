@@ -9,6 +9,7 @@ const props = defineProps<{
   value: AuditType;
   modelValue: AuditType | null;
   auditReference: AuditReference | null;
+  iconUrl: string;
 }>();
 
 defineEmits<{
@@ -56,7 +57,7 @@ const descriptionId = `description-${id}`;
         </div>
       </div>
       <div class="radio-img fr-pl-1w">
-        <DsfrArtwork :file-path="CodingIcon" />
+        <DsfrArtwork :file-path="iconUrl" />
       </div>
     </div>
   </div>
