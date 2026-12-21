@@ -2,6 +2,8 @@
 import { computed, nextTick, ref, toRaw, watch } from "vue";
 import { useRoute } from "vue-router";
 
+import FullAuditIcon from "../../assets/dsfr-custom-icons/audit-complet.svg?no-inline";
+import PartialAuditIcon from "../../assets/dsfr-custom-icons/audit-partiel.svg?no-inline";
 import { usePreviousRoute } from "../../composables/usePreviousRoute";
 import { EMAIL, REQUIRED } from "../../composables/validation";
 import router from "../../router";
@@ -160,6 +162,7 @@ const currentProcedureName = procedureName.value;
         class="audit-type"
         :value="type"
         :audit-reference="audit.auditReference"
+        :icon-url="type === AuditType.FULL ? FullAuditIcon : PartialAuditIcon"
         @update:model-value="onChange"
       />
     </div>
