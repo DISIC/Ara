@@ -2,9 +2,17 @@
 import elementForm from "@gouvfr/dsfr/dist/artwork/pictograms/document/document.svg?no-inline";
 import { ref } from "vue";
 
-import elementFrame from "../../assets/images/element-frame.svg?no-inline";
-import elementMultimedia from "../../assets/images/element-multimedia.svg?no-inline";
-import elementTable from "../../assets/images/element-table.svg?no-inline";
+import elementAuth from "../../assets/dsfr-custom-icons/elements/auth-and-captcha.svg?no-inline";
+import elementFrame from "../../assets/dsfr-custom-icons/elements/cadres.svg?no-inline";
+import elementRtc from "../../assets/dsfr-custom-icons/elements/communication-en-temps-reel.svg?no-inline";
+import elementColors from "../../assets/dsfr-custom-icons/elements/couleurs.svg?no-inline";
+import elementA11y from "../../assets/dsfr-custom-icons/elements/docs-et-fonctions-a11é.svg?no-inline";
+import elementForms from "../../assets/dsfr-custom-icons/elements/formulaires.svg?no-inline";
+import elementImages from "../../assets/dsfr-custom-icons/elements/images.svg?no-inline";
+import elementMultimedia from "../../assets/dsfr-custom-icons/elements/multimedia.svg?no-inline";
+import elementEditionTools from "../../assets/dsfr-custom-icons/elements/outils-d-edition.svg?no-inline";
+import elementScripts from "../../assets/dsfr-custom-icons/elements/scripts.svg?no-inline";
+import elementTable from "../../assets/dsfr-custom-icons/elements/tableaux.svg?no-inline";
 import { useAccountStore } from "../../store";
 import { AuditReference, PageElements } from "../../types";
 import DsfrRichCheckbox from "../ui/DsfrRichCheckbox.vue";
@@ -42,7 +50,7 @@ const PAGE_ELEMENTS_BY_REFERENCE = {
   [AuditReference.RGAA_5_Web]: [
     {
       label: "Images",
-      icon: elementMultimedia,
+      icon: elementImages,
       key: "images"
     },
     {
@@ -54,15 +62,15 @@ const PAGE_ELEMENTS_BY_REFERENCE = {
     {
       label: "Multimédia",
       hint: "Vidéo, audio ou animation",
-      icon: elementFrame,
+      icon: elementMultimedia,
       key: "multimedia"
     },
     { label: "Tableaux", icon: elementTable, key: "table" },
     { label: "Formulaires", icon: elementForm, key: "form" },
-    { label: "Documentation \n et fonctionnalités d'accessibilité", icon: elementFrame, key: "documentation" },
-    { label: "Outils d'édition", icon: elementFrame, key: "tools" },
-    { label: "Authentification et CAPTCHA", icon: elementFrame, key: "authentication" },
-    { label: "Communication en temps réel", icon: elementFrame, key: "communication" }
+    { label: "Documentation \n et fonctionnalités d'accessibilité", icon: elementA11y, key: "documentation" },
+    { label: "Outils d'édition", icon: elementEditionTools, key: "tools" },
+    { label: "Authentification et CAPTCHA", icon: elementAuth, key: "authentication" },
+    { label: "Communication en temps réel", icon: elementRtc, key: "communication" }
   ],
   [AuditReference.RGAA_5_Mobile]: [
     {
@@ -86,19 +94,19 @@ const PAGE_ELEMENTS_BY_REFERENCE = {
   [AuditReference.RGAA_5_Document]: [
     {
       label: "Images",
-      icon: elementMultimedia,
+      icon: elementImages,
       key: "images"
     },
-    { label: "Couleurs", icon: elementFrame, key: "colors" },
+    { label: "Couleurs", icon: elementColors, key: "colors" },
     {
       label: "Multimédia",
       hint: "Vidéo, audio ou animation",
-      icon: elementFrame,
+      icon: elementMultimedia,
       key: "multimedia"
     },
     { label: "Tableaux", icon: elementTable, key: "table" },
-    { label: "Liens", icon: elementTable, key: "links" },
-    { label: "Outils d'édition", icon: elementFrame, key: "tools" }
+    { label: "Liens", icon: elementFrame, key: "links" },
+    { label: "Outils d'édition", icon: elementEditionTools, key: "tools" }
   ]
 };
 
