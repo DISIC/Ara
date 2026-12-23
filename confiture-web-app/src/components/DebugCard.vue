@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { formatAuditType, formatRgaaVersion, getAuditReference, getCriteriaCount, isRgaa5 } from "guidelines";
 
+import { ref } from "vue";
 import { useNotifications } from "../composables/useNotifications";
 import router from "../router";
 import { useAccountStore, useDebugStore } from "../store";
 import { AuditReference, AuditType, CreateDebugAuditRequestData } from "../types";
-import { getCriteriaCount } from "../utils";
 import DsfrField from "./ui/DsfrField.vue";
 
 const notify = useNotifications();
@@ -21,8 +21,9 @@ enum AuditCompletion {
 }
 
 // Form data
-const auditTypes = [AuditType.FULL, AuditType.COMPLEMENTARY, AuditType.FAST];
+const auditReferences = Object.values(AuditReference);
 const selectedAuditType = ref(AuditType.FULL);
+const selectedAuditReference = ref(AuditReference.RGAA_5_Web);
 const auditorEmail = ref(accountStore.account?.email ?? "email@example.com");
 const procedureName = ref("Ma procédure");
 const auditCompletions = [
@@ -38,6 +39,9 @@ const publicationDate = ref("");
 async function createDebugAudit(isCustom: boolean = false) {
   const data: CreateDebugAuditRequestData = {
     procedureName: isCustom ? procedureName.value : `Audit ${Date.now()}`,
+    auditReference: isCustom ?
+      selectedAuditReference.value
+      : AuditReference.RGAA_5_Web,
     auditType: isCustom ? selectedAuditType.value : AuditType.FULL,
     auditorEmail: auditorEmail.value,
     isComplete: isCustom
@@ -57,6 +61,14 @@ async function createDebugAudit(isCustom: boolean = false) {
   notify("success", "", `Audit de débug «&nbsp;${audit.procedureName}&nbsp;» créé`);
   return router.push({ name: "audit-generation", params: { uniqueId: audit.editUniqueId } });
 }
+
+function getAuditTypes(auditReference: AuditReference): AuditType[] {
+  if (isRgaa5(auditReference)) {
+    return [AuditType.FULL, AuditType.FAST];
+  } else {
+    return [AuditType.FULL, AuditType.FAST, AuditType.COMPLEMENTARY];
+  }
+};
 </script>
 
 <template>
@@ -77,9 +89,26 @@ async function createDebugAudit(isCustom: boolean = false) {
             required
           />
 
+          <fieldset class="fr-fieldset fr-mb-1w" aria-labelledby="debug-audit-reference-legend">
+            <legend id="debug-audit-reference-legend" class="fr-fieldset__legend--regular fr-fieldset__legend">Référentiel</legend>
+            <div v-for="auditReference in auditReferences" :key="auditReference" class="fr-fieldset__element fr-fieldset__element--inline">
+              <div class="fr-radio-group">
+                <input
+                  :id="`debug-audit-reference-${auditReference}`"
+                  v-model="selectedAuditReference"
+                  :value="auditReference"
+                  required
+                  type="radio"
+                  name="debug-audit-reference"
+                >
+                <label class="fr-label" :for="`debug-audit-reference-${auditReference}`">{{ formatRgaaVersion(auditReference) }} &bull; {{ getAuditReference(auditReference) }}</label>
+              </div>
+            </div>
+          </fieldset>
+
           <fieldset class="fr-fieldset fr-mb-1w" aria-labelledby="debug-audit-type-legend">
             <legend id="debug-audit-type-legend" class="fr-fieldset__legend--regular fr-fieldset__legend">Type d’audit</legend>
-            <div v-for="auditType in auditTypes" :key="auditType" class="fr-fieldset__element fr-fieldset__element--inline">
+            <div v-for="auditType in getAuditTypes(selectedAuditReference)" :key="auditType" class="fr-fieldset__element fr-fieldset__element--inline">
               <div class="fr-radio-group">
                 <input
                   :id="`debug-audit-type-${auditType}`"
@@ -89,7 +118,7 @@ async function createDebugAudit(isCustom: boolean = false) {
                   type="radio"
                   name="debug-audit-type"
                 >
-                <label class="fr-label" :for="`debug-audit-type-${auditType}`">{{ getCriteriaCount(auditType, AuditReference.RGAA_4) }} critères</label>
+                <label class="fr-label" :for="`debug-audit-type-${auditType}`">{{ formatAuditType(auditType) }} ({{ getCriteriaCount(selectedAuditReference, auditType) }} critères)</label>
               </div>
             </div>
           </fieldset>
@@ -146,6 +175,11 @@ async function createDebugAudit(isCustom: boolean = false) {
 
 .debug-card {
   border: 1px solid;
-  max-width: 40rem;
+  max-width: max-content;
+}
+
+:deep(#debug-audit-procedure-name-input),
+:deep(#debug-audit-email-input) {
+  max-width: 40ch;
 }
 </style>

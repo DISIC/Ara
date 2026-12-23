@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useResizeObserver } from "@vueuse/core";
-import { getTopicNumber, getRgaaTopics, getAuditCriteria } from "guidelines";
+import { getTopicNumber, getRgaaTopics, getAuditCriterionIds, getAuditReferenceTitle, getAuditFullReferenceAndType } from "guidelines";
 import { computed, nextTick, ref, watch } from "vue";
 import { onBeforeRouteLeave } from "vue-router";
 import AraTabs from "../../components/audit/AraTabs.vue";
@@ -12,7 +12,7 @@ import { SummaryCardThemes } from "../../components/SummaryCard.vue";
 import BackLink from "../../components/ui/BackLink.vue";
 import { useAuditStats } from "../../composables/useAuditStats";
 import { useWrappedFetch } from "../../composables/useWrappedFetch";
-import { REFERENTIAL, StaticTabLabel } from "../../enums";
+import { StaticTabLabel } from "../../enums";
 import {
   useAccountStore,
   useAuditStore,
@@ -64,11 +64,15 @@ const topics = computed(() => {
     return [];
   }
 
+  const criterionIds = getAuditCriterionIds(auditStore.currentAudit);
+  if (!criterionIds.length) {
+    return [];
+  }
   return (
-    getRgaaTopics("RGAA_4")
+    getRgaaTopics(auditStore.currentAudit!.auditReference)
       // hide topics not present in audit type
       .filter((topic) => {
-        return getAuditCriteria(auditStore.currentAudit!).find(
+        return criterionIds.find(
           (criterium) => criterium.topic === getTopicNumber(topic)
         );
       })
@@ -111,7 +115,7 @@ const headerInfos = computed(() => [
           title: "Taux global<br /> de conformité",
           description: auditIsInProgress.value
             ? "Disponible à la fin de l’audit"
-            : REFERENTIAL.RGAA_4,
+            : getAuditReferenceTitle(auditStore.currentAudit.auditReference),
           value: auditIsInProgress.value ? 0 : complianceLevel.value,
           unit: "%",
           theme: SummaryCardThemes.Blue,
@@ -315,6 +319,10 @@ filterStore.$reset();
     <AuditGenerationHeader
       ref="auditGenerationHeaderRef"
       :audit-name="auditStore.currentAudit.procedureName"
+      :audit-subtitle="getAuditFullReferenceAndType(
+        auditStore.currentAudit.auditReference,
+        auditStore.currentAudit.auditType
+      )"
       :key-infos="headerInfos"
       :edit-unique-id="uniqueId"
     />

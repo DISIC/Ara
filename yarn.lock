@@ -9811,6 +9811,9 @@ __metadata:
 "guidelines@workspace:*, guidelines@workspace:guidelines":
   version: 0.0.0-use.local
   resolution: "guidelines@workspace:guidelines"
+  dependencies:
+    "@vueuse/core": "npm:^12.8.2"
+    marked: "npm:^4.2.4"
   languageName: unknown
   linkType: soft
 

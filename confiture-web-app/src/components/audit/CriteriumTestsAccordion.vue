@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import { getTestMethodology, RgaaCriterion } from "guidelines";
 import { marked } from "marked";
+import { useAuditStore } from "../../store/audit.ts";
 import CriteriumAppendix from "./CriteriumAppendix.vue";
 import LazyAccordion from "./LazyAccordion.vue";
 
 const props = defineProps<{
   criterium: RgaaCriterion;
 }>();
+
+const auditStore = useAuditStore();
 
 const testsHtml = props.criterium.tests.map((test) =>
   marked.parse(
@@ -16,9 +19,7 @@ const testsHtml = props.criterium.tests.map((test) =>
 
 const methodologiesHtml = props.criterium.tests.map(
   function (test) {
-    // TODO: select audit reference
-    // const reference = auditStore.currentAudit.auditReference;
-    const reference = "RGAA_4";
+    const reference = auditStore.currentAudit!.auditReference;
     return marked.parse(getTestMethodology(test.number, reference) ?? "");
   }
 );

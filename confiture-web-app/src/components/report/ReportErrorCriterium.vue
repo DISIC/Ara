@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { findCriterion } from "guidelines";
+import { getCriteriumTitle } from "guidelines";
 import { chunk, orderBy } from "lodash-es";
-import { marked } from "marked";
 import { computed } from "vue";
 import { AuditReport, CriterionResultUserImpact, ReportCriteriumResult } from "../../types";
 import {
@@ -20,14 +19,6 @@ const { error, indexes } = defineProps<{
   }[];
 }>();
 
-function getCriteriumTitle(topicNumber: number, criteriumNumber: number) {
-  // TODO: select audit reference (report.auditReference)
-  const reference = "RGAA_4";
-  return marked.parseInline(
-    findCriterion(topicNumber, criteriumNumber, reference)?.title ?? ""
-  );
-}
-
 const sectionId = computed(() => `${error.pageId}_${error.topic}_${error.criterium}`);
 
 const notCompliantItems = computed(() => {
@@ -43,7 +34,10 @@ function getLabelError(notCompliantItemId?: number) {
   <div>
     <p :id="sectionId" class="fr-text--lg fr-text--bold criterium-title fr-mb-1w">
       {{ error.topic }}.{{ error.criterium }}&nbsp;–
-      <span v-html="getCriteriumTitle(error.topic, error.criterium)" />
+      <span
+        v-html="getCriteriumTitle(
+          error.topic, error.criterium, report.auditReference)"
+      />
       <a :href="'#' + sectionId" class="fr-btn fr-icon-links-line fr-btn--tertiary-no-outline fr-btn--sm">
         <span class="fr-sr-only">ancre vers le critère {{ error.topic }}.{{ error.criterium }}</span>
       </a>

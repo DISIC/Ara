@@ -1,16 +1,14 @@
 <script setup lang="ts">
+import { getAuditReferenceTitle, isAuditRgaa5NotCompliant } from "guidelines";
 import { computed, ref } from "vue";
 import { useRoute } from "vue-router";
-
 import PageMeta from "../components/PageMeta";
 import TiptapRenderer from "../components/tiptap/TiptapRenderer.vue";
 import CopyButton from "../components/ui/CopyButton.vue";
 import TopLink from "../components/ui/TopLink.vue";
 import { useWrappedFetch } from "../composables/useWrappedFetch";
-import { REFERENTIAL } from "../enums";
 import { useReportStore } from "../store";
-import { AuditReference } from "../types";
-import { formatDate, isAuditRgaa5NotCompliant, isSameDay, isTiptapDocumentEmpty } from "../utils";
+import { formatDate, isSameDay, isTiptapDocumentEmpty } from "../utils";
 
 const report = useReportStore();
 
@@ -228,7 +226,7 @@ const siteUrl = computed(() => {
               >{{ report.data.context.auditorOrganisation }}</strong>
               <mark v-else>[entité ayant réalisé l’audit]</mark>
               révèle que <strong>{{ report.data.accessibilityRate }}&nbsp;%</strong> des critères
-              du {{ report.data.auditReference === AuditReference.RGAA_4 ? REFERENTIAL.RGAA_4 : REFERENTIAL.RGAA_5 }} sont respectés.
+              du {{ getAuditReferenceTitle(report.data.auditReference) }} sont respectés.
             </p>
             <h4 class="fr-h2 fr-mb-2w fr-mb-md-3w">Contenus non accessibles</h4>
             <p

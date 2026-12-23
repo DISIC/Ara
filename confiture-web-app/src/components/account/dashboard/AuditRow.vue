@@ -1,6 +1,6 @@
 <script lang="ts" setup>
+import { getCriteriaCount, isAuditRgaa5NotCompliant } from "guidelines";
 import { computed, ref, useTemplateRef } from "vue";
-
 import { RouterLink } from "vue-router";
 import { useNotifications } from "../../../composables/useNotifications";
 import { useWindowWidth } from "../../../composables/useWindowWidth";
@@ -12,14 +12,11 @@ import {
   captureWithPayloads,
   formatBytes,
   formatDate,
-  getCriteriaCount,
-  isAuditRgaa5NotCompliant,
   slugify
 } from "../../../utils";
 import AuditProgressBar from "../../audit/AuditProgressBar.vue";
 import DuplicateModal from "../../audit/DuplicateModal.vue";
 import CopyButton from "../../ui/CopyButton.vue";
-
 import Dropdown from "../../ui/Dropdown.vue";
 
 const props = defineProps<{
@@ -124,7 +121,7 @@ defineExpose({
     <!-- Type -->
     <p class="fr-mb-0">
       <span class="fr-sr-only">Type&nbsp;</span>
-      {{ getCriteriaCount(audit.auditType, audit.auditReference) }} critères
+      {{ getCriteriaCount(audit.auditReference, audit.auditType) }} critères
     </p>
 
     <!-- Compliance level / Progression level -->

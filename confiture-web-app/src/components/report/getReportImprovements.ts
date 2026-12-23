@@ -1,8 +1,7 @@
-import { findTopic } from "guidelines";
+import { getTopicName } from "guidelines";
 import { groupBy, mapValues, sortBy } from "lodash-es";
 import { ReportStoreState } from "../../store";
 import {
-  AuditReferenceString,
   AuditReport,
   CriteriumResultStatus,
   ReportCriteriumResult
@@ -28,6 +27,7 @@ export type ReportImprovement = {
 export function getReportImprovements(
   report: ReportStoreState
 ): ReportImprovement[] {
+  const reference = report.data!.auditReference;
   const resultsGroupedByPage = {
     // include pages with no errors
     ...report.data?.context.samples.reduce<Record<string, []>>((acc, val) => {
@@ -58,10 +58,9 @@ export function getReportImprovements(
         topics: sortBy(
           Object.values(
             mapValues(groupBy(results, "topic"), (results, topicNumber) => {
-              // TODO: select audit reference (report.auditReference)
               return {
                 number: Number(topicNumber),
-                name: getTopicName(Number(topicNumber), "RGAA_4"),
+                name: getTopicName(Number(topicNumber), reference),
                 improvements: sortBy(
                   results.filter(hasImprovement).map(getImprovementObject),
                   "criterium"
@@ -79,10 +78,6 @@ export function getReportImprovements(
 
 function getPage(report: ReportStoreState, pageId: number | string) {
   return report.data!.context.samples.find((p) => p.id === Number(pageId))!;
-}
-
-function getTopicName(topicNumber: number, reference: AuditReferenceString) {
-  return findTopic(topicNumber, reference)?.title;
 }
 
 const hasImprovement = (r: ReportCriteriumResult) =>

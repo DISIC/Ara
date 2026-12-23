@@ -228,8 +228,9 @@ const showTransverseStatus = computed(() => {
 
 // Check status of linked parent criterium
 const parentCriterium = computed(() => {
-  // TODO: select audit reference (auditStore.currentAudit?.auditReference)
-  const linkedCriteria = getLinkedCriteria("RGAA_4");
+  const linkedCriteria = getLinkedCriteria(
+    auditStore.currentAudit!.auditReference
+  );
   for (const key in linkedCriteria) {
     if (!linkedCriteria[key].includes(`${props.topicNumber}.${props.criteriumNumber}`)) {
       continue;

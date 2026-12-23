@@ -12,6 +12,10 @@
   gap: 0 1rem;
   max-width: 49.5rem;
 
+  @media (width < 36rem) {
+    grid-template-columns: 1fr;
+  }
+
   &:deep(.step-card-heading) {
     align-items: center;
     display: flex;

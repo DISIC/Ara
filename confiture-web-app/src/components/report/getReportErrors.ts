@@ -1,8 +1,7 @@
-import { findTopic } from "guidelines";
+import { getTopicName } from "guidelines";
 import { groupBy, mapValues, sortBy } from "lodash-es";
 import { ReportStoreState } from "../../store";
 import {
-  AuditReferenceString,
   AuditReport,
   CriteriumResultStatus,
   ReportCriteriumResult,
@@ -26,8 +25,7 @@ export function getReportErrors(
   quickWinFilter: boolean,
   userImpactFilters: Array<ReportUserImpact | null>
 ): ReportError[] {
-  // TODO: select audit reference (report.data.auditReference)
-  const reference = "RGAA_4";
+  const reference = report.data!.auditReference;
   const resultsGroupedByPage = {
     // include pages with no errors
     ...report.data?.context.samples.reduce<Record<string, []>>((acc, val) => {
@@ -84,8 +82,4 @@ export function getReportErrors(
 
 function getPage(report: ReportStoreState, pageId: number | string) {
   return report.data!.context.samples.find((p) => p.id === Number(pageId))!;
-}
-
-function getTopicName(topicNumber: number, reference: AuditReferenceString) {
-  return findTopic(topicNumber, reference)?.title;
 }

@@ -1,4 +1,4 @@
-import { getAuditCriteria, getLinkedCriteria } from "guidelines";
+import { getAuditCriterionIds, getLinkedCriteria } from "guidelines";
 import { has, sample, setWith, unset } from "lodash-es";
 import { defineStore } from "pinia";
 
@@ -312,9 +312,8 @@ export const useResultsStore = defineStore("results", {
     },
 
     async updateLinkedCriteria(updates: CriteriumResult[]) {
-      // TODO: select audit reference (auditStore.currentAudit?.auditReference)
-      const linkedCriteria = getLinkedCriteria("RGAA_4");
       const auditStore = useAuditStore();
+      const linkedCriteria = getLinkedCriteria(auditStore.currentAudit!.auditReference);
 
       // update linked criteria if any
       const updatedCritResult = updates[0];
@@ -528,7 +527,11 @@ export const useResultsStore = defineStore("results", {
      */
     isInCriteriaList(topicAndCriterium: string, audit: Audit): boolean {
       const [topic, criterium] = topicAndCriterium.split(".").map(Number);
-      return getAuditCriteria(audit).some(cr => cr.topic === topic && cr.criterium === criterium);
+      const criterionIds = getAuditCriterionIds(audit);
+      if (!criterionIds.length) {
+        return false;
+      }
+      return criterionIds.some(cr => cr.topic === topic && cr.criterium === criterium);
     },
 
     /**

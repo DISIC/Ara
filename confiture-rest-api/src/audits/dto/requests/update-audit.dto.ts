@@ -2,8 +2,9 @@ import { Type } from "class-transformer";
 import {
   IsArray,
   IsEmail,
-  IsNumber,
+  IsInt,
   IsOptional,
+  IsPositive,
   IsString,
   ValidateNested
 } from "class-validator";
@@ -40,7 +41,8 @@ export class UpdateAuditPageDto extends CreateAuditPage {
   /**
    * Include the page ID in order to update an existing page.
    */
-  @IsNumber()
+  @IsInt()
+  @IsPositive()
   @IsOptional()
   id?: number;
 }

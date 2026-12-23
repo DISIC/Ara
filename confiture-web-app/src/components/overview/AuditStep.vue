@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import { getAuditFullReferenceAndType } from "guidelines";
 import { computed, ref } from "vue";
-import { useRoute } from "vue-router";
 
+import { useRoute } from "vue-router";
 import { useAuditStats } from "../../composables/useAuditStats";
 import { useNotifications } from "../../composables/useNotifications";
 import { useWindowWidth } from "../../composables/useWindowWidth";
@@ -9,7 +10,7 @@ import { DEFAULT_NOTIFICATION_ERROR_DESCRIPTION } from "../../enums";
 import router from "../../router";
 import { useAccountStore, useAuditStore, useResultsStore } from "../../store";
 import { Audit, AuditType } from "../../types";
-import { captureWithPayloads, formatDate, getCriteriaCount, isSameDay } from "../../utils";
+import { captureWithPayloads, formatDate, isSameDay } from "../../utils";
 import AuditProgressBar from "../audit/AuditProgressBar.vue";
 import DeleteModal from "../audit/DeleteModal.vue";
 import DuplicateModal from "../audit/DuplicateModal.vue";
@@ -151,13 +152,6 @@ async function transferAudit(newEmail: string) {
         aria-describedby="audit-step-status"
       >
         Audit
-        <p
-          v-if="audit.auditType"
-          class="fr-badge fr-badge--info fr-badge--no-icon"
-        >
-          {{ getCriteriaCount(audit.auditType, audit.auditReference) }}
-          critères
-        </p>
       </h2>
 
       <div class="audit-step-settings-link">
@@ -216,31 +210,33 @@ async function transferAudit(newEmail: string) {
 
     </div>
 
-    <p class="fr-text--sm fr-mb-3w audit-step-date">
-      <template v-if="auditIsReady && audit.publicationDate">
-        Terminé le
-        <time :datetime="audit.publicationDate.toString()">{{
-          formatDate(audit.publicationDate)
-        }}</time>
-        <template
-          v-if="
-            audit.editionDate &&
-              !isSameDay(audit.publicationDate, audit.editionDate)
-          "
-        >
-          –&nbsp;Mis à jour le
-          <time :datetime="audit.editionDate.toString()">{{
-            formatDate(audit.editionDate)
-          }}</time></template>
-      </template>
-      <template v-else-if="audit.creationDate">
-        Créé le
-        <time :datetime="audit.creationDate.toString()">{{
-          formatDate(audit.creationDate)
-        }}</time>
-      </template>
-    </p>
-
+    <div>
+      <p class="fr-text--sm fr-mb-1w">{{ getAuditFullReferenceAndType(audit.auditReference, audit.auditType) }}</p>
+      <p class="fr-text--sm fr-mb-3w audit-step-date">
+        <template v-if="auditIsReady && audit.publicationDate">
+          Terminé le
+          <time :datetime="audit.publicationDate.toString()">{{
+            formatDate(audit.publicationDate)
+          }}</time>
+          <template
+            v-if="
+              audit.editionDate &&
+                !isSameDay(audit.publicationDate, audit.editionDate)
+            "
+          >
+            –&nbsp;Mis à jour le
+            <time :datetime="audit.editionDate.toString()">{{
+              formatDate(audit.editionDate)
+            }}</time></template>
+        </template>
+        <template v-else-if="audit.creationDate">
+          Créé le
+          <time :datetime="audit.creationDate.toString()">{{
+            formatDate(audit.creationDate)
+          }}</time>
+        </template>
+      </p>
+    </div>
     <div
       v-if="auditIsReady"
       :class="[

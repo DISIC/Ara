@@ -1,6 +1,6 @@
 import { Readable } from "stream";
 import { Injectable, StreamableFile } from "@nestjs/common";
-import { getAuditCriteria } from "guidelines";
+import { getAuditCriterionIds } from "guidelines";
 import { groupBy } from "lodash";
 import * as XLSX from "xlsx";
 
@@ -49,7 +49,7 @@ export class AuditExportService {
       (r) => "" + r.topic + "." + r.criterium
     );
 
-    const criteria = getAuditCriteria(audit);
+    const criteria = getAuditCriterionIds(audit);
 
     // Tests results
     criteria.forEach((c) => {

@@ -1,8 +1,6 @@
 <script setup lang="ts">
-import { findCriterion } from "guidelines";
-import { marked } from "marked";
+import { getCriteriumTitle } from "guidelines";
 import {
-  AuditReferenceString,
   AuditReport,
   CriteriumResultStatus
 } from "../../types";
@@ -16,26 +14,16 @@ defineProps<{
   comment: string;
   status: CriteriumResultStatus;
 }>();
-
-function getCriteriumTitle(
-  topicNumber: number,
-  criteriumNumber: number,
-  reference: AuditReferenceString
-) {
-  return marked.parseInline(
-    findCriterion(topicNumber, criteriumNumber, reference)?.title ?? ""
-  );
-}
-
-// TODO: select audit reference
-// const reference = report.auditReference;
 </script>
 
 <template>
   <div>
     <p class="fr-text--lg fr-text--bold criterium-title fr-mb-2w">
       {{ topic }}.{{ criterium }}&nbsp;–
-      <span v-html="getCriteriumTitle(topic, criterium, 'RGAA_4')" />
+      <span
+        v-html="getCriteriumTitle(
+          topic, criterium, report.auditReference)"
+      />
     </p>
 
     <p

@@ -21,7 +21,7 @@ describe("Report header", () => {
       cy.visit(`http://localhost:3000/rapport/${reportId}`);
       cy.get("[data-cy='report-header']").contains(auditJson.procedureName);
       cy.get("[data-cy='report-header']").contains(`URL du site audité : ${statementJson.procedureUrl}`);
-      cy.get("[data-cy='report-header']").contains("Type d’audit : 106 critères");
+      cy.get("[data-cy='report-header']").contains("Type d’audit : 126 critères");
       cy.get("[data-cy='report-header']").contains(
         `Auditeur ou auditrice : ${auditJson.auditorName}`
       );

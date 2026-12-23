@@ -1,10 +1,10 @@
 <script setup lang="ts">
+import { getAuditReferenceTitle } from "guidelines";
 import { computed, useId } from "vue";
 import { useRoute } from "vue-router";
-
-import { REFERENTIAL, TabSlug } from "../../enums";
+import { TabSlug } from "../../enums";
 import { useReportStore } from "../../store";
-import { AuditReference, AuditStatus, AuditType } from "../../types";
+import { AuditStatus, AuditType } from "../../types";
 import { getAuditStatus, pluralize, slugify } from "../../utils";
 import SummaryCard, { SummaryCardThemes } from "../SummaryCard.vue";
 
@@ -23,9 +23,7 @@ const stats = computed(() => {
             title: "Taux global<br /> de conformité",
             description: auditInProgress.value
               ? "Disponible à la fin de l’audit"
-              : (report.data?.auditReference === AuditReference.RGAA_4
-                  ? REFERENTIAL.RGAA_4
-                  : REFERENTIAL.RGAA_5),
+              : getAuditReferenceTitle(report.data!.auditReference),
             value: auditInProgress.value ? 0 : report.data?.accessibilityRate,
             total: 100,
             unit: "%",

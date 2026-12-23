@@ -7,9 +7,9 @@ describe("Filters", () => {
         .type("alternative")
         .type("{enter}");
 
-      cy.contains("9 résultats");
+      cy.contains("12 résultats");
       cy.get("li.criterium-container").then((els) => {
-        expect(els).to.have.length(9);
+        expect(els).to.have.length(12);
       });
     });
   });
@@ -28,13 +28,13 @@ describe("Filters", () => {
 
       // Check total length
       cy.get("li.criterium-container").then((els) => {
-        expect(els).to.have.length(106);
+        expect(els).to.have.length(126);
       });
 
       // Check C criteria
-      cy.contains("Conforme (323)").click();
+      cy.contains("Conforme (377)").click();
       cy.get("li.criterium-container").then((els) => {
-        expect(els).to.have.length(36);
+        expect(els).to.have.length(42);
       });
       cy.get("li.criterium-container").each((el) => {
         cy.wrap(el)
@@ -44,9 +44,9 @@ describe("Filters", () => {
       });
 
       // Add NA criteria
-      cy.contains("Non applicable (315)").click();
+      cy.contains("Non applicable (378)").click();
       cy.get("li.criterium-container").then((els) => {
-        expect(els).to.have.length(71);
+        expect(els).to.have.length(84);
       });
       cy.get("li.criterium-container").each((el) => {
         cy.wrap(el)
@@ -59,9 +59,9 @@ describe("Filters", () => {
       });
 
       // Add NC criteria
-      cy.contains("Non conforme (315)").click();
+      cy.contains("Non conforme (378)").click();
       cy.get("li.criterium-container").then((els) => {
-        expect(els).to.have.length(106);
+        expect(els).to.have.length(126);
       });
       cy.get("li.criterium-container").each((el) => {
         cy.wrap(el)
@@ -120,8 +120,8 @@ describe("Filters", () => {
     cy.createTestAudit().then(({ editId }) => {
       cy.visit(`http://localhost:3000/audits/${editId}/generation`);
 
-      cy.contains("Conforme (323)").click();
-      cy.contains("Non applicable (315)").click();
+      cy.contains("Conforme (377)").click();
+      cy.contains("Non applicable (378)").click();
       cy.contains("Masquer les tests et références").click();
       cy.getByLabel("Recherche par mots clés")
         .clear()
@@ -135,7 +135,7 @@ describe("Filters", () => {
       cy.contains("button", "Réinitialiser").click();
 
       cy.get("li.criterium-container").then((els) => {
-        expect(els).to.have.length(106);
+        expect(els).to.have.length(126);
       });
 
       cy.focused().should("have.attr", "placeholder", "Rechercher un critère");
@@ -165,15 +165,15 @@ describe("Filters", () => {
       cy.visit(`http://localhost:3000/audits/${editId}/generation`);
 
       // Check total criteria count
-      cy.get(".criterium-container").should("have.length", 106);
+      cy.get(".criterium-container").should("have.length", 126);
 
       // Hide topic 1 criteria (-9)
       cy.get("button.toggle-topic-button").first().click();
-      cy.get(".criterium-container").should("have.length", 97);
+      cy.get(".criterium-container").should("have.length", 119);
 
       // Show topic 1 criteria (+9)
       cy.get("button.toggle-topic-button").first().click();
-      cy.get(".criterium-container").should("have.length", 106);
+      cy.get(".criterium-container").should("have.length", 126);
     });
   });
 });

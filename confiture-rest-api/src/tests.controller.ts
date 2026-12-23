@@ -1,5 +1,5 @@
 import { Body, Controller, Post } from "@nestjs/common";
-import { getAllCriteria } from "guidelines";
+import { getAllCriterionIds } from "guidelines";
 import { nanoid } from "nanoid";
 import { AuthService } from "./auth/auth.service";
 import {
@@ -159,6 +159,7 @@ export class TestsController {
       complianceRate?: number;
     }
   ) {
+    const auditReference = body.auditReference ?? AuditReference.RGAA_5_Web;
     const editUniqueId = `edit-${nanoid()}`;
     const reportUniqueId = `report-${nanoid()}`;
 
@@ -177,7 +178,7 @@ export class TestsController {
           }
         },
         auditType: "FULL",
-        auditReference: body.auditReference ?? AuditReference.RGAA_4,
+        auditReference: auditReference,
         procedureName: "Audit de mon petit site",
         auditor: {
           connectOrCreate: {
@@ -279,14 +280,14 @@ export class TestsController {
     });
 
     if (!body.isPristine) {
-      const allCriteria = getAllCriteria("RGAA_4");
+      const allCriteria = getAllCriterionIds(auditReference);
       const statuses = buildStatuses(allCriteria.length, body.complianceRate);
 
       await Promise.all(
         [completedAudit.transverseElementsPage, ...auditPages].flatMap((p) =>
           allCriteria.map((c, i) => {
             const status = statuses[i];
-            const userImpact = getUserImpact(i, body.auditReference, body.complianceRate);
+            const userImpact = getUserImpact(i, auditReference, body.complianceRate);
             return this.prisma.criterionResult.create({
               data: {
                 status,
@@ -314,8 +315,7 @@ export class TestsController {
       );
     }
     else {
-      // TODO: select audit reference
-      const criteria = getAllCriteria("RGAA_4")[0];
+      const firstCriterion = getAllCriterionIds(auditReference)[0];
 
       await this.prisma.criterionResult.create({
         data: {
@@ -325,9 +325,8 @@ export class TestsController {
               title: `Titre de l’erreur`
             }
           },
-
-          topic: criteria.topic,
-          criterium: criteria.criterium,
+          topic: firstCriterion.topic,
+          criterium: firstCriterion.criterium,
           pageId: completedAudit.transverseElementsPage.id
         }
       });

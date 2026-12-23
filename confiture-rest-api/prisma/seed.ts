@@ -1,6 +1,6 @@
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
-import { getRawAccounts, rawAudits, rawCriteria } from "./seed-data";
+import { getRawAccounts, createRawAudits, rawCriteria } from "./seed-data";
 import "dotenv/config";
 
 const urlBuilder = new URL(process.env.DATABASE_URL);
@@ -26,6 +26,7 @@ async function generateSeeds() {
   };
 
   const rawAccounts = await getRawAccounts();
+  const rawAudits = createRawAudits();
 
   await prisma.$transaction(async (tx) => {
     const accounts = await Promise.all(rawAccounts.map(async rawAcc => {
@@ -48,7 +49,7 @@ async function generateSeeds() {
     const audits = await Promise.all(accounts.flatMap((acc, i) => {
       return rawAudits.map(rawAudit => {
         // Example key: "0-full-pending-with-statement"
-        const uniqueKey = `${i}-${rawAudit.auditType.toLowerCase()}-${rawAudit.publicationDate ? "pending" : "completed"}${rawAudit.statementPublicationDate ? "-with-statement" : ""}`;
+        const uniqueKey = `${i}-${rawAudit.auditType.toLowerCase()}-${rawAudit.auditReference.toLowerCase()}-${rawAudit.publicationDate ? "pending" : "completed"}${rawAudit.statementPublicationDate ? "-with-statement" : ""}`;
         const editUniqueId = `edit-${uniqueKey}`;
         const reportUniqueId = `report-${uniqueKey}`;
 

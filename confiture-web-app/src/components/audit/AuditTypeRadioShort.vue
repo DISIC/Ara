@@ -1,14 +1,14 @@
 <script setup lang="ts">
+import { getCriteriaCount } from "guidelines";
 import { computed, useId } from "vue";
 import CodingIcon from "../../assets/dsfr-custom-icons/coding.svg";
 import { AuditReference, AuditType } from "../../types";
-import { getCriteriaCount } from "../../utils";
 import DsfrArtwork from "../ui/DsfrArtwork.vue";
 
 const props = defineProps<{
   value: AuditType;
   modelValue: AuditType | null;
-  auditReference: AuditReference | null;
+  auditReference: AuditReference;
 }>();
 
 defineEmits<{
@@ -52,7 +52,7 @@ const descriptionId = `description-${id}`;
           </label>
         </div>
         <div class="fr-pl-4w">
-          <p :id="descriptionId" class="fr-text--sm fr-hint-text fr-mb-0">{{ getCriteriaCount(value, auditReference) }} critères</p>
+          <p :id="descriptionId" class="fr-text--sm fr-hint-text fr-mb-0">{{ getCriteriaCount(auditReference, value) }} critères</p>
         </div>
       </div>
       <div class="radio-img fr-pl-1w">

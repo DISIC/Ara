@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Post, UnauthorizedException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { ApiCreatedResponse, ApiOkResponse, ApiTags } from "@nestjs/swagger";
-import { getAllCriteria } from "guidelines";
+import { getAllCriterionIds } from "guidelines";
 import { nanoid } from "nanoid";
 import { AuditDto } from "../audits/dto/entities/audit.dto";
 import { AUDIT_PRISMA_SELECT } from "../audits/prisma-selects";
@@ -68,6 +68,7 @@ export class DebugController {
             }
           },
           auditType: body.auditType,
+          auditReference: body.auditReference,
           procedureName: body.procedureName,
           auditor: {
             connectOrCreate: {
@@ -129,8 +130,7 @@ export class DebugController {
       if (!body.isPristine) {
         await Promise.all(
           [audit.transverseElementsPage, ...audit.pages].flatMap((p) =>
-            // TODO: select audit reference
-            getAllCriteria("RGAA_4").map((c, i) => {
+            getAllCriterionIds(audit.auditReference).map((c, i) => {
               const status = [
                 CriterionResultStatus.COMPLIANT,
                 CriterionResultStatus.NOT_APPLICABLE,

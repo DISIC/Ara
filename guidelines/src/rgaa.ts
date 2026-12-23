@@ -7,7 +7,6 @@
  * audit results identify them with integers (`topic: 1`, `criterium: 12`).
  * Use the helpers below to convert between the two.
  */
-
 // This file is consumed as TypeScript source by both confiture-web-app
 // (moduleResolution "bundler") and confiture-rest-api (moduleResolution
 // "nodenext"). Since this package is `"type": "module"`, "nodenext" treats it
@@ -19,17 +18,19 @@
 // - the `with { type: "json" }` import attribute on JSON imports (also
 //   required by Node at runtime).
 import type {
-  AuditDtoAuditReference,
+  CreateDebugAuditDtoAuditReference,
   CreateDebugAuditDtoAuditType
 } from "./types/confiture-api.js";
 import type { RgaaCriteria, RgaaCriterion, RgaaTopic } from "./types/rgaa-types.ts";
+import { useMemoize } from "@vueuse/core";
+import { marked } from "marked";
 import criteriaRgaa4 from "../data/criteria-RGAA4.json" with { type: "json" };
 import criteriaRgaa5Document from "../data/criteria-RGAA5-document.json" with { type: "json" };
 import criteriaRgaa5Mobile from "../data/criteria-RGAA5-mobile.json" with { type: "json" };
 import criteriaRgaa5Web from "../data/criteria-RGAA5-web.json" with { type: "json" };
 import rgaa4Methodologies from "../data/methodologies-RGAA4.json" with { type: "json" };
 import {
-  COMPLEMENTARY_CRITERIA,
+  COMPLEMENTARY_CRITERIA_RGAA_4,
   FAST_CRITERIA
 } from "./criteriaByType.ts";
 import {
@@ -40,11 +41,16 @@ import {
 } from "./linkedCriteria.ts";
 
 /**
- * `${…}` (not `…`): the generated enum is nominal,
- * so Prisma string unions (API) would not be assignable to it.
+ * `${…}` (not `…`): TS enum in the generated API types are not erasable syntax,
+ * hence the string literal keys.
  */
-type AuditReference = `${AuditDtoAuditReference}`;
+type AuditReference = `${CreateDebugAuditDtoAuditReference}`;
 type AuditType = `${CreateDebugAuditDtoAuditType}`;
+
+const REFERENTIAL = {
+  RGAA_4: "RGAA version 4.1.2",
+  RGAA_5: "RGAA version 5"
+};
 
 /** Available criteria sets, one per `data/criteria-<reference>.json` file. */
 const CRITERIA: Record<AuditReference, RgaaCriteria> = {
@@ -73,35 +79,31 @@ interface CriteriumId {
   criterium: number;
 }
 
-// Numbers are strings in the JSON: topic "1", criterion "1.12"
-export const FULL_CRITERIA: CriteriumId[] = getRgaaTopics("RGAA_4").flatMap((topic) =>
-  topic.criteria.map((criterion) => ({
-    topic: getTopicNumber(topic),
-    criterium: getCriteriumNumber(criterion)
-  }))
-);
-
 export function getLinkedCriteria(
   reference: AuditReference
 ): Record<string, string[]> {
   return LINKED_CRITERIA[reference];
 }
 
-export function getAuditCriteria(
-  // TODO: select audit reference
-  auditTypeAndReference: { auditType: AuditType }
+export function getAuditCriterionIds(
+  auditTypeAndReference: { auditType: AuditType; auditReference: AuditReference }
 ): CriteriumId[] {
-  // `AuditType` is a TS enum in the generated API types: only its type is
-  // usable here (enums are not erasable syntax), hence the string literal keys.
-  const criteriaByType = {
-    FULL: FULL_CRITERIA,
-    FAST: FAST_CRITERIA,
-    COMPLEMENTARY: COMPLEMENTARY_CRITERIA
-  };
-  return criteriaByType[auditTypeAndReference.auditType];
+  const { auditType, auditReference } = auditTypeAndReference;
+  if (auditType === "FULL") {
+    return getAllCriterionIds(auditReference);
+  } else if (auditType === "COMPLEMENTARY" && auditReference !== "RGAA_4") {
+    return [];
+  } else {
+    switch (auditType) {
+      case "FAST":
+        return FAST_CRITERIA[auditReference];
+      case "COMPLEMENTARY":
+        return COMPLEMENTARY_CRITERIA_RGAA_4;
+    }
+  }
 };
 
-export function getAllCriteria(reference: AuditReference) {
+export function getAllCriterionIds(reference: AuditReference): CriteriumId[] {
   return getRgaaTopics(reference).flatMap((topic) =>
     topic.criteria.map((criterion) => ({
       topic: getTopicNumber(topic),
@@ -110,10 +112,29 @@ export function getAllCriteria(reference: AuditReference) {
   );
 }
 
+export const getCriteriaCount = useMemoize(
+  (auditReference: AuditReference, auditType: AuditType): number =>
+    getAuditCriterionIds({ auditReference, auditType }).length
+);
+
 export function getRgaaTopics(
   reference: AuditReference
 ): RgaaTopic[] {
   return CRITERIA[reference].topics;
+}
+
+export function getCriteriumTitle(
+  topicNumber: number,
+  criteriumNumber: number,
+  reference: AuditReference
+) {
+  return marked.parseInline(
+    findCriterion(topicNumber, criteriumNumber, reference)?.title ?? ""
+  );
+}
+
+export function getTopicName(topicNumber: number, reference: AuditReference) {
+  return findTopic(topicNumber, reference)?.title;
 }
 
 /** "1" -> 1 */
@@ -154,4 +175,50 @@ export function getTestMethodology(
   reference: AuditReference
 ): string | undefined {
   return METHODOLOGIES[reference]?.[testNumber];
+}
+
+export function getAuditReference(auditReference: AuditReference, short = false): string {
+  if (auditReference === "RGAA_5_Document")
+    return "Bureautique";
+
+  if (auditReference === "RGAA_5_Mobile") {
+    return short ? "App. mobile" : "Application mobile";
+  }
+
+  return "Web";
+}
+
+export function getAuditReferenceTitle(auditReference: AuditReference): string {
+  return auditReference === "RGAA_4" ? REFERENTIAL.RGAA_4 : REFERENTIAL.RGAA_5;
+}
+
+export function formatAuditType(auditType: AuditType) {
+  if (auditType === "FULL") {
+    return "Complet";
+  }
+
+  return "Partiel";
+}
+
+export function formatRgaaVersion(auditReference: AuditReference): string {
+  return auditReference.substring(0, 6).replace("_", "\u00A0");
+}
+
+export function getAuditFullReference(auditReference: AuditReference): string {
+  return `${formatRgaaVersion(auditReference)} · ${getAuditReference(auditReference)}`;
+}
+
+export function getAuditFullReferenceAndType(auditReference: AuditReference, auditType: AuditType): string {
+  return `${getAuditReference(auditReference)} · ${formatAuditType(auditType)} · ${formatRgaaVersion(auditReference)}`;
+}
+
+export function isRgaa5(auditReference: AuditReference | undefined): boolean {
+  return !!auditReference?.startsWith("RGAA_5");
+}
+
+/**
+ * Tells if an audit is not compliant given its reference (RGAA4 or RGAA5) and the number of not compliant criteria with blocking issues
+ */
+export function isAuditRgaa5NotCompliant(auditReference: AuditReference | undefined, blockingCount: number): boolean {
+  return isRgaa5(auditReference) && blockingCount > 0;
 }

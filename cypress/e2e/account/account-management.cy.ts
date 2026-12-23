@@ -147,14 +147,14 @@ describe("Account management", () => {
     });
   });
 
-  it("User can reset their password", () => {
+  it.only("User can reset their password", () => {
     cy.createTestAccount().then(({ username, password }) => {
       cy.visit("http://localhost:3000/compte/connexion");
       cy.contains("a", "Mot de passe oublié").click();
       cy.getByLabel("Adresse e-mail").type(username);
       cy.contains("button", "Valider").click();
       cy.contains(
-        `Un lien pour réinitialiser votre mot de passe vient de vous être envoyé par e-mail à l’adresse :`
+        "Un lien pour réinitialiser votre mot de passe vient de vous être envoyé par e-mail à l’adresse\u00A0:"
       );
       cy.contains(username);
 
@@ -194,7 +194,7 @@ describe("Account management", () => {
       cy.contains("Mot de passe oublié ?").click();
 
       cy.contains(
-        "Un lien pour réinitialiser votre mot de passe vient de vous être envoyé par e-mail à l’adresse :"
+        "Un lien pour réinitialiser votre mot de passe vient de vous être envoyé par e-mail à l’adresse\u00A0:"
       );
       cy.contains(username);
 

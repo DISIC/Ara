@@ -12,5 +12,9 @@
     "lint": "eslint .",
     "lint:fix": "eslint --fix .",
     "show-all-ts-errors": "yarn g:show-all-ts-errors"
+  },
+  "dependencies": {
+    "@vueuse/core": "^12.8.2",
+    "marked": "^4.2.4"
   }
 }
