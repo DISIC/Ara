@@ -66,7 +66,7 @@ export function getReportErrors(
             mapValues(groupBy(results, "topic"), (results, topicNumber) => {
               return {
                 topic: Number(topicNumber),
-                name: getTopicName(Number(topicNumber), reference),
+                name: getTopicName(reference, Number(topicNumber)),
                 errors: sortBy(results, "criterium"),
                 errorsCount: results.flatMap(x => x.notCompliantItems).length
               };

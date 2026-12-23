@@ -20,7 +20,7 @@ const testsHtml = props.criterium.tests.map((test) =>
 const methodologiesHtml = props.criterium.tests.map(
   function (test) {
     const reference = auditStore.currentAudit!.auditReference;
-    return marked.parse(getTestMethodology(test.number, reference) ?? "");
+    return marked.parse(getTestMethodology(reference, test.number) ?? "");
   }
 );
 </script>

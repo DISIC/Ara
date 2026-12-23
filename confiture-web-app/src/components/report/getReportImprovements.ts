@@ -60,7 +60,7 @@ export function getReportImprovements(
             mapValues(groupBy(results, "topic"), (results, topicNumber) => {
               return {
                 number: Number(topicNumber),
-                name: getTopicName(Number(topicNumber), reference),
+                name: getTopicName(reference, Number(topicNumber)),
                 improvements: sortBy(
                   results.filter(hasImprovement).map(getImprovementObject),
                   "criterium"

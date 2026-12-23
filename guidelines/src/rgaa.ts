@@ -17,11 +17,7 @@
 //   consumer's tsconfig);
 // - the `with { type: "json" }` import attribute on JSON imports (also
 //   required by Node at runtime).
-import type {
-  CreateDebugAuditDtoAuditReference,
-  CreateDebugAuditDtoAuditType
-} from "./types/confiture-api.js";
-import type { RgaaCriteria, RgaaCriterion, RgaaTopic } from "./types/rgaa-types.ts";
+import type { AuditReference, AuditType, RgaaCriteria, RgaaCriterion, RgaaTopic } from "./types/index.ts";
 import { useMemoize } from "@vueuse/core";
 import { marked } from "marked";
 import criteriaRgaa4 from "../data/criteria-RGAA4.json" with { type: "json" };
@@ -33,19 +29,6 @@ import {
   COMPLEMENTARY_CRITERIA_RGAA_4,
   FAST_CRITERIA
 } from "./criteriaByType.ts";
-import {
-  linkedCriteriaRgaa4,
-  linkedCriteriaRgaa5Document,
-  linkedCriteriaRgaa5Mobile,
-  linkedCriteriaRgaa5Web
-} from "./linkedCriteria.ts";
-
-/**
- * `${…}` (not `…`): TS enum in the generated API types are not erasable syntax,
- * hence the string literal keys.
- */
-type AuditReference = `${CreateDebugAuditDtoAuditReference}`;
-type AuditType = `${CreateDebugAuditDtoAuditType}`;
 
 const REFERENTIAL = {
   RGAA_4: "RGAA version 4.1.2",
@@ -62,27 +45,14 @@ const CRITERIA: Record<AuditReference, RgaaCriteria> = {
 
 /** Methodologies (markdown) by test number. Only published for RGAA 4. */
 const METHODOLOGIES: Partial<
-  Record<AuditReference, Record<string, string | undefined>>
+  Record<AuditReference, Record<string, string>>
 > = {
   RGAA_4: rgaa4Methodologies
-};
-
-const LINKED_CRITERIA: Record<AuditReference, Record<string, string[]>> = {
-  RGAA_4: linkedCriteriaRgaa4,
-  RGAA_5_Web: linkedCriteriaRgaa5Web,
-  RGAA_5_Mobile: linkedCriteriaRgaa5Mobile,
-  RGAA_5_Document: linkedCriteriaRgaa5Document
 };
 
 interface CriteriumId {
   topic: number;
   criterium: number;
-}
-
-export function getLinkedCriteria(
-  reference: AuditReference
-): Record<string, string[]> {
-  return LINKED_CRITERIA[reference];
 }
 
 export function getAuditCriterionIds(
@@ -129,12 +99,12 @@ export function getCriteriumTitle(
   reference: AuditReference
 ) {
   return marked.parseInline(
-    findCriterion(topicNumber, criteriumNumber, reference)?.title ?? ""
+    findCriterion(reference, topicNumber, criteriumNumber)?.title ?? ""
   );
 }
 
-export function getTopicName(topicNumber: number, reference: AuditReference) {
-  return findTopic(topicNumber, reference)?.title;
+export function getTopicName(reference: AuditReference, topicNumber: number) {
+  return findTopic(reference, topicNumber)?.title;
 }
 
 /** "1" -> 1 */
@@ -148,8 +118,8 @@ export function getCriteriumNumber(criterion: RgaaCriterion): number {
 }
 
 export function findTopic(
-  topicNumber: number,
-  reference: AuditReference
+  reference: AuditReference,
+  topicNumber: number
 ): RgaaTopic | undefined {
   return getRgaaTopics(reference).find(
     (t) => getTopicNumber(t) === topicNumber
@@ -157,11 +127,11 @@ export function findTopic(
 }
 
 export function findCriterion(
+  reference: AuditReference,
   topicNumber: number,
-  criteriumNumber: number,
-  reference: AuditReference
+  criteriumNumber: number
 ): RgaaCriterion | undefined {
-  return findTopic(topicNumber, reference)?.criteria.find(
+  return findTopic(reference, topicNumber)?.criteria.find(
     (c) => getCriteriumNumber(c) === criteriumNumber
   );
 }
@@ -171,8 +141,8 @@ export function findCriterion(
  * Always `undefined` for references without published methodologies.
  */
 export function getTestMethodology(
-  testNumber: string,
-  reference: AuditReference
+  reference: AuditReference,
+  testNumber: string
 ): string | undefined {
   return METHODOLOGIES[reference]?.[testNumber];
 }
