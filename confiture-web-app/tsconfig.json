@@ -9,7 +9,6 @@
     "sourceMap": true,
     "resolveJsonModule": true,
     "isolatedModules": true,
-    "esModuleInterop": true,
     "lib": ["esnext", "dom"],
     "skipLibCheck": true,
     "noEmit": true,
