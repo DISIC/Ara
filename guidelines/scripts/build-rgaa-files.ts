@@ -233,7 +233,7 @@ async function cloneRgaaRepositories(): Promise<void> {
 
   // RGAA 5
   await exec(
-    "git clone https://github.com/DISIC/teleservice-conformite.git ./data/rgaa5",
+    "git clone https://github.com/DISIC/RGAA5.git ./data/rgaa5",
     options
   );
 }
