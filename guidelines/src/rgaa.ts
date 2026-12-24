@@ -18,7 +18,6 @@
 // - the `with { type: "json" }` import attribute on JSON imports (also
 //   required by Node at runtime).
 import type { AuditReference, AuditType, RgaaCriteria, RgaaCriterion, RgaaTopic } from "./types/index.ts";
-import { useMemoize } from "@vueuse/core";
 import { marked } from "marked";
 import criteriaRgaa4 from "../data/criteria-RGAA4.json" with { type: "json" };
 import criteriaRgaa5Document from "../data/criteria-RGAA5-document.json" with { type: "json" };
@@ -42,6 +41,22 @@ const CRITERIA: Record<AuditReference, RgaaCriteria> = {
   RGAA_5_Mobile: criteriaRgaa5Mobile,
   RGAA_5_Document: criteriaRgaa5Document
 };
+
+const AUDIT_REFERENCES = Object.keys(CRITERIA) as AuditReference[];
+const AUDIT_TYPES: AuditType[] = ["FULL", "FAST", "COMPLEMENTARY"];
+
+/** Number of criteria by audit reference and audit type. */
+const CRITERIA_COUNTS = Object.fromEntries(
+  AUDIT_REFERENCES.map((auditReference) => [
+    auditReference,
+    Object.fromEntries(
+      AUDIT_TYPES.map((auditType) => [
+        auditType,
+        getAuditCriterionIds({ auditReference, auditType }).length
+      ])
+    ) as Record<AuditType, number>
+  ])
+) as Record<AuditReference, Record<AuditType, number>>;
 
 /** Methodologies (markdown) by test number. Only published for RGAA 4. */
 const METHODOLOGIES: Partial<
@@ -82,10 +97,12 @@ export function getAllCriterionIds(reference: AuditReference): CriteriumId[] {
   );
 }
 
-export const getCriteriaCount = useMemoize(
-  (auditReference: AuditReference, auditType: AuditType): number =>
-    getAuditCriterionIds({ auditReference, auditType }).length
-);
+export function getCriteriaCount(
+  auditReference: AuditReference,
+  auditType: AuditType
+): number {
+  return CRITERIA_COUNTS[auditReference][auditType];
+};
 
 export function getRgaaTopics(
   reference: AuditReference
