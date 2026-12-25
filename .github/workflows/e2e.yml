@@ -58,7 +58,7 @@ jobs:
         run: corepack enable && yarn install --immutable
 
       - name: Generate RGAA files
-        run: yarn generate:rgaa
+        run: echo "--- Generate RGAA JSON files ---" && yarn generate:rgaa
 
       - name: Generate prisma client and API types
         run: yarn copytypes
