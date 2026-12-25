@@ -1,6 +1,5 @@
+import { getTopicName } from "guidelines";
 import { groupBy, mapValues, sortBy } from "lodash-es";
-
-import rgaa from "../../criteres.json";
 import { ReportStoreState } from "../../store";
 import {
   AuditReport,
@@ -26,6 +25,7 @@ export function getReportErrors(
   quickWinFilter: boolean,
   userImpactFilters: Array<ReportUserImpact | null>
 ): ReportError[] {
+  const reference = report.data!.auditReference;
   const resultsGroupedByPage = {
     // include pages with no errors
     ...report.data?.context.samples.reduce<Record<string, []>>((acc, val) => {
@@ -66,7 +66,7 @@ export function getReportErrors(
             mapValues(groupBy(results, "topic"), (results, topicNumber) => {
               return {
                 topic: Number(topicNumber),
-                name: getTopicName(Number(topicNumber)),
+                name: getTopicName(reference, Number(topicNumber)),
                 errors: sortBy(results, "criterium"),
                 errorsCount: results.flatMap(x => x.notCompliantItems).length
               };
@@ -82,8 +82,4 @@ export function getReportErrors(
 
 function getPage(report: ReportStoreState, pageId: number | string) {
   return report.data!.context.samples.find((p) => p.id === Number(pageId))!;
-}
-
-function getTopicName(topicNumber: number) {
-  return rgaa.topics.find((t) => t.number === topicNumber)?.topic;
 }

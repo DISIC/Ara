@@ -1,8 +1,8 @@
 import { Body, Controller, Get, Post, UnauthorizedException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { ApiCreatedResponse, ApiOkResponse, ApiTags } from "@nestjs/swagger";
+import { getAllCriterionIds } from "guidelines";
 import { nanoid } from "nanoid";
-import { CRITERIA } from "../audits/criteria";
 import { AuditDto } from "../audits/dto/entities/audit.dto";
 import { AUDIT_PRISMA_SELECT } from "../audits/prisma-selects";
 import { AuthenticationJwtPayload } from "../auth/jwt-payloads";
@@ -68,6 +68,7 @@ export class DebugController {
             }
           },
           auditType: body.auditType,
+          auditReference: body.auditReference,
           procedureName: body.procedureName,
           auditor: {
             connectOrCreate: {
@@ -129,7 +130,7 @@ export class DebugController {
       if (!body.isPristine) {
         await Promise.all(
           [audit.transverseElementsPage, ...audit.pages].flatMap((p) =>
-            CRITERIA.map((c, i) => {
+            getAllCriterionIds(audit.auditReference).map((c, i) => {
               const status = [
                 CriterionResultStatus.COMPLIANT,
                 CriterionResultStatus.NOT_APPLICABLE,

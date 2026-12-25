@@ -40,7 +40,7 @@ defineExpose({ auditReference });
         class="fr-mb-5w fr-input-group"
         :class="{ 'fr-input-group--error': !!error }"
       >
-        <h3 id="rgaa4" class="fr-h5 fr-mb-1v">RGAA 4</h3>
+        <h3 id="RGAA_4" class="fr-h5 fr-mb-1v">RGAA 4</h3>
         <p id="rgaa4-version" class="fr-mb-3v fr-text--sm">Version <span class="fr-text--bold">en vigueur.</span></p>
 
         <div class="audit-reference-radios">

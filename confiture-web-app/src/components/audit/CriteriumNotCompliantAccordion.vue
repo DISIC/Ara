@@ -9,12 +9,13 @@ import {
   AuditPage,
   CreateNotCompliantItemData,
   ExampleImageFile,
+  FileListFile,
   NotCompliantItem,
   PatchNotCompliantItemData,
   UpdateNotCompliantItemData
 } from "../../types";
 import { captureWithPayloads, getUploadUrl, slugify } from "../../utils";
-import FileList, { FileListFile } from "../ui/FileList.vue";
+import FileList from "../ui/FileList.vue";
 import CriteriumNotCompliantItem from "./CriteriumNotCompliantItem.vue";
 import { getFocusWhenListEmptyKey } from "./get-focus-when-list-empty-key";
 import LazyAccordion from "./LazyAccordion.vue";
@@ -24,7 +25,7 @@ const props = defineProps<{
   auditUniqueId: string;
   page: AuditPage;
   topicNumber: number;
-  criterium: any;
+  criteriumNumber: number;
   exampleImages: ExampleImageFile[];
   notCompliantItems: NotCompliantItem[];
 }>();
@@ -109,9 +110,8 @@ function setFocusToCommentEditor() {
 
 const createNotCompliantItem = async (
   itemToCreate: NotCompliantItem | null = null) => {
-  const { auditUniqueId, page, topicNumber, criterium } = props;
+  const { auditUniqueId, page, topicNumber, criteriumNumber } = props;
   const slug = slugify(page.name);
-  const criteriumNumber = criterium.number;
 
   try {
     await store.createNotCompliantItem(
@@ -138,9 +138,8 @@ const createNotCompliantItem = async (
 };
 
 const deleteNotCompliantItem = async (id: number) => {
-  const { auditUniqueId, page, topicNumber, criterium } = props;
+  const { auditUniqueId, page, topicNumber, criteriumNumber } = props;
   const slug = slugify(page.name);
-  const criteriumNumber = criterium.number;
 
   const itemToDelete = props.notCompliantItems.find(x => x.id === id);
 
@@ -183,9 +182,8 @@ const updateResultNotCompliantItem = async (payload:
   const { id, ...changes } = patch;
 
   try {
-    const { auditUniqueId, page, topicNumber, criterium } = props;
+    const { auditUniqueId, page, topicNumber, criteriumNumber } = props;
     const slug = slugify(page.name);
-    const criteriumNumber = criterium.number;
 
     await store.updateNotCompliantItem(
       auditUniqueId,

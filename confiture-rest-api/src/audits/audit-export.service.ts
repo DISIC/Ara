@@ -1,16 +1,16 @@
 import { Readable } from "stream";
 import { Injectable, StreamableFile } from "@nestjs/common";
+import { getAuditCriterionIds } from "guidelines";
 import { groupBy } from "lodash";
 import * as XLSX from "xlsx";
+
 import {
   Audit,
   AuditedPage,
   CriterionResultStatus
 } from "../generated/prisma/client";
-
 import { PrismaService } from "../prisma.service";
 import { AuditService } from "./audit.service";
-import { CRITERIA_BY_AUDIT_TYPE } from "./criteria";
 import { CriterionResultDto } from "./dto/entities/criterion-result.dto";
 
 XLSX.stream.set_readable(Readable);
@@ -49,7 +49,7 @@ export class AuditExportService {
       (r) => "" + r.topic + "." + r.criterium
     );
 
-    const criteria = CRITERIA_BY_AUDIT_TYPE[audit.auditType];
+    const criteria = getAuditCriterionIds(audit);
 
     // Tests results
     criteria.forEach((c) => {

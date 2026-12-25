@@ -4,7 +4,8 @@ describe("Common", () => {
       cy.createTestAudit({
         auditorEmail: username,
         isComplete: true,
-        fillStatement: true
+        fillStatement: true,
+        complianceRate: 51
       }).then(({ editId, reportId }) => {
         // TODO: include OnboardingModal donut when fixed
         cy.visit("http://localhost:3000/compte");
@@ -20,25 +21,25 @@ describe("Common", () => {
         );
         cy.get("[role='tabpanel'] .card-metric.card-metric--red").should(
           "contain.text",
-          "35"
+          "41"
         );
         cy.get("[role='tabpanel'] .card-metric.card-metric--green").should(
           "contain.text",
-          "36"
+          "43"
         );
 
         cy.visit(`http://localhost:3000/audits/${editId}/generation`);
         cy.get(".card-metric.card-metric--blue").should("contain.text", "51\u00A0%");
-        cy.get(".card-metric.card-metric--red").should("contain.text", "35");
-        cy.get(".card-metric.card-metric--green").should("contain.text", "36");
+        cy.get(".card-metric.card-metric--red").should("contain.text", "41");
+        cy.get(".card-metric.card-metric--green").should("contain.text", "43");
 
         cy.contains("button", username).click();
         cy.contains("button", "Me déconnecter").click();
 
         cy.visit(`http://localhost:3000/audits/${editId}/synthese`);
         cy.get(".card-metric.card-metric--blue").should("contain.text", "51\u00A0%");
-        cy.get(".card-metric.card-metric--red").should("contain.text", "35");
-        cy.get(".card-metric.card-metric--green").should("contain.text", "36");
+        cy.get(".card-metric.card-metric--red").should("contain.text", "41");
+        cy.get(".card-metric.card-metric--green").should("contain.text", "43");
       });
     });
   });

@@ -4,13 +4,12 @@
   "private": true,
   "scripts": {
     "dev": "vite",
-    "build": "yarn generate:rgaa && vue-tsc --noEmit && vite build",
+    "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview",
     "lint": "eslint .",
     "lint:fix": "eslint --fix .",
     "stylelint": "stylelint src/**/*.{css,vue}",
     "stylelint:fix": "stylelint --fix src/**/*.{css,vue}",
-    "generate:rgaa": "node scripts/build-rgaa-files.js",
     "show-all-ts-errors": "vue-tsc --noEmit",
     "postinstall": "cp ../ROADMAP.md ../CHANGELOG.md ./src/assets"
   },
@@ -41,6 +40,7 @@
     "@vitejs/plugin-vue": "^6.0.1",
     "@vueuse/core": "^12.8.2",
     "dompurify": "^2.4.1",
+    "guidelines": "workspace:*",
     "highlight.js": "^11.10.0",
     "jwt-decode": "^3.1.2",
     "ky": "^0.33.0",

@@ -1,13 +1,17 @@
 {
+  "exclude": [
+    // FIXME: do not exclude scripts?
+    "scripts"
+  ],
   "compilerOptions": {
     "module": "nodenext",
     "moduleResolution": "nodenext",
     "resolvePackageJsonExports": true,
+    "rewriteRelativeImportExtensions": true,
     "declaration": true,
     "removeComments": true,
     "emitDecoratorMetadata": true,
     "experimentalDecorators": true,
-    "allowSyntheticDefaultImports": true,
     "target": "es2023",
     "sourceMap": true,
     "outDir": "./dist",
@@ -19,7 +23,6 @@
     "forceConsistentCasingInFileNames": false,
     "noFallthroughCasesInSwitch": false,
     "resolveJsonModule": true,
-    "esModuleInterop": true,
     "rootDir": ".",
     "types": [
       "express",

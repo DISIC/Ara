@@ -94,55 +94,56 @@ onMounted(() => {
   <template v-if="store.filteredTopics.length">
     <section
       v-for="topic in store.filteredTopics"
-      :key="topic.number"
+      :key="topic.topicNumber"
       class="fr-mb-6w topic-section"
     >
       <div class="fr-mb-3w topic-header">
         <h3
-          :id="`topic_${topic.number}`"
+          :id="`topic_${topic.topicNumber}`"
           :class="[
             'fr-my-0 fr-mr-auto topic-heading',
             {
               'topic-heading--hidden': resultsStore.topicIsNotApplicable(
                 page.id,
-                topic.number
+                topic.topicNumber
               )
             }
           ]"
           tabindex="-1"
         >
-          {{ topic.number }}. {{ topic.topic }}
+          {{ topic.number }}. {{ topic.title }}
         </h3>
         <NotApplicableSwitch
-          :ref="refFn(topic.number)"
+          :ref="refFn(topic.topicNumber)"
           class="na-toggle"
           :page-id="page.id"
-          :topic-number="topic.number"
-          :topic-title="topic.topic"
-          @toggle="toggleTopic(!$event, topic.number)"
+          :topic-number="topic.topicNumber"
+          :topic-title="topic.title"
+          @toggle="toggleTopic(!$event, topic.topicNumber)"
         />
         <button
           class="fr-btn fr-btn--secondary fr-btn--sm toggle-topic-button"
-          :class="isTopicHidden(auditUniqueId, page.id, topic.number) ? 'fr-icon-arrow-down-s-line' : 'fr-icon-arrow-up-s-line'"
+          :class="isTopicHidden(auditUniqueId, page.id, topic.topicNumber) ? 'fr-icon-arrow-down-s-line' : 'fr-icon-arrow-up-s-line'"
           @click="toggleTopic(
-            isTopicHidden(auditUniqueId, page.id, topic.number),
-            topic.number
+            isTopicHidden(auditUniqueId, page.id, topic.topicNumber),
+            topic.topicNumber
           )"
         >
-          {{ isTopicHidden(auditUniqueId, page.id, topic.number) ? 'Afficher' : 'Masquer' }} les critères de la thématique {{ topic.topic }}
+          {{ isTopicHidden(auditUniqueId, page.id, topic.topicNumber) ? 'Afficher' : 'Masquer' }} les critères de la thématique {{ topic.title }}
         </button>
       </div>
       <template
-        v-if="!isTopicHidden(auditUniqueId, page.id, topic.number)"
+        v-if="!isTopicHidden(auditUniqueId, page.id, topic.topicNumber)"
       >
         <ol class="fr-p-0 fr-m-0">
           <AuditGenerationCriterium
             v-for="(criterium, i) in topic.criteria"
-            :key="criterium.criterium.number"
+            :key="criterium.number"
             :page="page"
             :class="{ 'fr-mb-3w': i !== topic.criteria.length - 1 }"
-            :criterium="criterium.criterium"
-            :topic-number="topic.number"
+            :criterium="criterium"
+            :criterium-number="criterium.criteriumNumber"
+            :topic-number="topic.topicNumber"
             :audit-unique-id="auditUniqueId"
           />
         </ol>

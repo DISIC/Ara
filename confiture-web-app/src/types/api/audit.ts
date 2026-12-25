@@ -1,11 +1,11 @@
 import {
   AuditListingItemDtoStatus,
   components,
-  CreateDebugAuditDtoAuditType,
   CriterionResultDtoStatus,
   paths,
   NotCompliantItemDtoUserImpact,
-  AuditDtoAuditReference
+  CreateDebugAuditDtoAuditReference,
+  CreateDebugAuditDtoAuditType
 } from "../confiture-api";
 
 export type AuditEnvironment = components["schemas"]["TestEnvironmentDto"];
@@ -16,9 +16,11 @@ export type PageElements = components["schemas"]["PageElements"];
 
 export { CreateDebugAuditDtoAuditType as AuditType };
 
-export { AuditDtoAuditReference as AuditReference };
+export { CreateDebugAuditDtoAuditReference as AuditReference };
 
 export type AuditTypeString = `${CreateDebugAuditDtoAuditType}`;
+
+export type AuditReferenceString = `${CreateDebugAuditDtoAuditReference}`;
 
 // FIXME: missing PUBLISHABLE?
 export { AuditListingItemDtoStatus as AuditStatus };

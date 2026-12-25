@@ -1,10 +1,8 @@
 <script setup lang="ts">
+import { getCriteriumTitle } from "guidelines";
 import { chunk, orderBy } from "lodash-es";
-import { marked } from "marked";
-
 import { computed } from "vue";
-import rgaa from "../../criteres.json";
-import { CriterionResultUserImpact, ReportCriteriumResult } from "../../types";
+import { AuditReport, CriterionResultUserImpact, ReportCriteriumResult } from "../../types";
 import {
   formatUserImpact,
   getUploadUrl,
@@ -13,27 +11,13 @@ import {
 import TiptapRenderer from "../tiptap/TiptapRenderer.vue";
 
 const { error, indexes } = defineProps<{
+  report: AuditReport;
   error: ReportCriteriumResult;
   indexes: {
     index: number;
     id: number;
   }[];
 }>();
-
-function getCriterium(topicNumber: number, criteriumNumber: number) {
-  // FIXME: "any everywhere" : The criteria properties of each topic do not have the same signature. See: https://github.com/microsoft/TypeScript/issues/33591#issuecomment-786443978
-  const criterium = (rgaa.topics as any)
-    .find((t: any) => t.number === topicNumber)
-    ?.criteria.find(
-      (c: any) => c.criterium.number === criteriumNumber
-    ).criterium;
-
-  return criterium;
-}
-
-function getCriteriumTitle(topicNumber: number, criteriumNumber: number) {
-  return marked.parseInline(getCriterium(topicNumber, criteriumNumber).title);
-}
 
 const sectionId = computed(() => `${error.pageId}_${error.topic}_${error.criterium}`);
 
@@ -50,7 +34,10 @@ function getLabelError(notCompliantItemId?: number) {
   <div>
     <p :id="sectionId" class="fr-text--lg fr-text--bold criterium-title fr-mb-1w">
       {{ error.topic }}.{{ error.criterium }}&nbsp;–
-      <span v-html="getCriteriumTitle(error.topic, error.criterium)" />
+      <span
+        v-html="getCriteriumTitle(
+          error.topic, error.criterium, report.auditReference)"
+      />
       <a :href="'#' + sectionId" class="fr-btn fr-icon-links-line fr-btn--tertiary-no-outline fr-btn--sm">
         <span class="fr-sr-only">ancre vers le critère {{ error.topic }}.{{ error.criterium }}</span>
       </a>

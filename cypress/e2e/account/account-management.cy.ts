@@ -154,7 +154,7 @@ describe("Account management", () => {
       cy.getByLabel("Adresse e-mail").type(username);
       cy.contains("button", "Valider").click();
       cy.contains(
-        `Un lien pour réinitialiser votre mot de passe vient de vous être envoyé par e-mail à l’adresse :`
+        "Un lien pour réinitialiser votre mot de passe vient de vous être envoyé par e-mail à l’adresse :"
       );
       cy.contains(username);
 

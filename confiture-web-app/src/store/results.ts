@@ -1,10 +1,10 @@
+import { getAuditCriterionIds, getLinkedCriteria } from "guidelines";
 import { has, sample, setWith, unset } from "lodash-es";
 import { defineStore } from "pinia";
-import { api } from "../api";
 
-import { CRITERIA_BY_AUDIT_TYPE, LINKED_CRITERIA } from "../criteria";
+import { api } from "../api";
 import {
-  AuditType,
+  Audit,
   CreateNotCompliantItemData,
   CriterionResultUserImpact,
   CriteriumResult,
@@ -313,6 +313,7 @@ export const useResultsStore = defineStore("results", {
 
     async updateLinkedCriteria(updates: CriteriumResult[]) {
       const auditStore = useAuditStore();
+      const linkedCriteria = getLinkedCriteria(auditStore.currentAudit!.auditReference);
 
       // update linked criteria if any
       const updatedCritResult = updates[0];
@@ -321,7 +322,7 @@ export const useResultsStore = defineStore("results", {
         `${updatedCritResult.topic}.${updatedCritResult.criterium}`;
 
       if (
-        !(has(LINKED_CRITERIA, topicAndCriterium) &&
+        !(has(linkedCriteria, topicAndCriterium) &&
         updates.length === 1 &&
         // checks if result status has been updated
         updatedCritResult.status !== currentCritStatus)
@@ -332,11 +333,11 @@ export const useResultsStore = defineStore("results", {
 
       let linkedUpdates: CriteriumResult[] = [];
 
-      const linkedCriteria = LINKED_CRITERIA[topicAndCriterium];
+      const linkedCriteriaForCriterion = linkedCriteria[topicAndCriterium];
 
       if (updatedCritResult.status === CriteriumResultStatus.NOT_APPLICABLE) {
         // save previous status of linked criteria
-        linkedCriteria.forEach(c => {
+        linkedCriteriaForCriterion.forEach(c => {
           const [topic, criterium] = c.split(".").map(Number);
 
           setWith(
@@ -349,7 +350,7 @@ export const useResultsStore = defineStore("results", {
 
         // apply status to linked criteria
         if (auditStore.currentAudit) {
-          linkedUpdates = linkedCriteria.filter(c => this.isInCriteriaList(c, auditStore.currentAudit!.auditType)).map((update) => {
+          linkedUpdates = linkedCriteriaForCriterion.filter(c => this.isInCriteriaList(c, auditStore.currentAudit!)).map((update) => {
             const [topic, criterium] = update.split(".").map(Number);
 
             return {
@@ -362,7 +363,7 @@ export const useResultsStore = defineStore("results", {
         }
       } else if (currentCritStatus === CriteriumResultStatus.NOT_APPLICABLE) {
         // rollback old status on linked criteria
-        linkedCriteria.forEach((c) => {
+        linkedCriteriaForCriterion.forEach((c) => {
           const [topic, criterium] = c.split(".").map(Number);
 
           const u = this.previousLinkedCriteria[updatedCritResult.pageId]?.[topic]?.[criterium];
@@ -524,9 +525,13 @@ export const useResultsStore = defineStore("results", {
     /**
      * Check if criterium is included in the criterium list depending on audit type
      */
-    isInCriteriaList(topicAndCriterium: string, auditType: AuditType): boolean {
+    isInCriteriaList(topicAndCriterium: string, audit: Audit): boolean {
       const [topic, criterium] = topicAndCriterium.split(".").map(Number);
-      return CRITERIA_BY_AUDIT_TYPE[auditType].some(cr => cr.topic === topic && cr.criterium === criterium);
+      const criterionIds = getAuditCriterionIds(audit);
+      if (!criterionIds.length) {
+        return false;
+      }
+      return criterionIds.some(cr => cr.topic === topic && cr.criterium === criterium);
     },
 
     /**

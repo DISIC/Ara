@@ -1,7 +1,14 @@
 import { IsString, IsIn, IsBoolean, IsEmail, IsOptional } from "class-validator";
-import { AuditType } from "../generated/prisma/enums";
+import { AuditReference, AuditType } from "../generated/prisma/enums";
 
 export class CreateDebugAuditDto {
+  /**
+   * @example "RGAA_4"
+   */
+  @IsString()
+  @IsIn(Object.values(AuditReference))
+  auditReference: AuditReference;
+
   /**
    * @example "FULL"
    */

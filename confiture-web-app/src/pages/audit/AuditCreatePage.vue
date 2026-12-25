@@ -1,7 +1,7 @@
 <script lang="ts" setup>
+import { formatRgaaVersion } from "guidelines";
 import { computed, nextTick, onMounted, onUnmounted, ref, useTemplateRef, watch } from "vue";
 import { onBeforeRouteLeave } from "vue-router";
-
 import LeaveModal from "../../components/audit/LeaveModal.vue";
 import NewAuditContactDetails from "../../components/audit/NewAuditContactDetails.vue";
 import NewAuditElements from "../../components/audit/NewAuditElements.vue";
@@ -17,7 +17,7 @@ import router from "../../router";
 import { useAuditStore } from "../../store";
 import { useAccountStore } from "../../store/account";
 import { AuditReference, AuditType, CreateAuditRequestData } from "../../types";
-import { captureWithPayloads, formatRgaaVersion } from "../../utils";
+import { captureWithPayloads } from "../../utils";
 
 const leaveModalRef = ref<InstanceType<typeof LeaveModal>>();
 const leaveModalDestination = ref<string>("");

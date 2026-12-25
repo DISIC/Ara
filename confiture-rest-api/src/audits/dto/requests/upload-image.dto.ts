@@ -1,6 +1,5 @@
 import { Type } from "class-transformer";
-import { IsInt, IsNumber, IsPositive, Max, Min } from "class-validator";
-import { IsRgaaCriterium } from "./update-results.dto";
+import { IsInt, IsPositive } from "class-validator";
 
 /*
 The `@Type(() => Number)` decorator is required to correctly parse strings into numbers
@@ -11,7 +10,8 @@ export class UploadImageDto {
    * @example 123
    */
   @Type(() => Number)
-  @IsNumber()
+  @IsInt()
+  @IsPositive()
   pageId: number;
 
   /**
@@ -19,8 +19,7 @@ export class UploadImageDto {
    */
   @Type(() => Number)
   @IsInt()
-  @Min(1)
-  @Max(13)
+  @IsPositive()
   topic: number;
 
   /**
@@ -29,9 +28,5 @@ export class UploadImageDto {
   @Type(() => Number)
   @IsInt()
   @IsPositive()
-  @IsRgaaCriterium({
-    message:
-      "topic and criterium numbers must be a valid RGAA criterium combination"
-  })
   criterium: number;
 }

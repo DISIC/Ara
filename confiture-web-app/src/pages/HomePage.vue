@@ -1,10 +1,9 @@
 <script setup lang="ts">
+import { getAuditReferenceTitle } from "guidelines";
 import { useRouter } from "vue-router";
-
 import DebugCard from "../components/DebugCard.vue";
 import PageMeta from "../components/PageMeta";
 import { useDevMode } from "../composables/useDevMode";
-import { REFERENTIAL } from "../enums";
 import { useAccountStore } from "../store";
 
 const router = useRouter();
@@ -58,7 +57,7 @@ const steps = [
     </p>
     <p>
       Basé sur la dernière version du référentiel général d’amélioration de
-      l’accessibilité ({{ REFERENTIAL.RGAA_4 }}) vous pouvez&nbsp;:
+      l’accessibilité ({{ getAuditReferenceTitle("RGAA_4") }}) vous pouvez&nbsp;:
     </p>
     <ul>
       <li>Faire un état des lieux (audit partiel de 25 ou 50 critères)</li>

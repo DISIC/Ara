@@ -1,6 +1,5 @@
+import { getTopicName } from "guidelines";
 import { groupBy, mapValues, sortBy } from "lodash-es";
-
-import rgaa from "../../criteres.json";
 import { ReportStoreState } from "../../store";
 import {
   AuditReport,
@@ -28,6 +27,7 @@ export type ReportImprovement = {
 export function getReportImprovements(
   report: ReportStoreState
 ): ReportImprovement[] {
+  const reference = report.data!.auditReference;
   const resultsGroupedByPage = {
     // include pages with no errors
     ...report.data?.context.samples.reduce<Record<string, []>>((acc, val) => {
@@ -60,7 +60,7 @@ export function getReportImprovements(
             mapValues(groupBy(results, "topic"), (results, topicNumber) => {
               return {
                 number: Number(topicNumber),
-                name: getTopicName(Number(topicNumber)),
+                name: getTopicName(reference, Number(topicNumber)),
                 improvements: sortBy(
                   results.filter(hasImprovement).map(getImprovementObject),
                   "criterium"
@@ -78,10 +78,6 @@ export function getReportImprovements(
 
 function getPage(report: ReportStoreState, pageId: number | string) {
   return report.data!.context.samples.find((p) => p.id === Number(pageId))!;
-}
-
-function getTopicName(topicNumber: number) {
-  return rgaa.topics.find((t) => t.number === topicNumber)?.topic;
 }
 
 const hasImprovement = (r: ReportCriteriumResult) =>

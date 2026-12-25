@@ -8,21 +8,19 @@ import {
   IsOptional,
   IsPositive,
   IsString,
-  Max,
-  Min,
   registerDecorator,
   ValidateNested,
   ValidationArguments,
   ValidationOptions
 } from "class-validator";
+import { getAllCriterionIds } from "guidelines";
 import {
   CriterionResultStatus,
   CriterionResultUserImpact
 } from "../../../generated/prisma/client";
 
-import { CRITERIA } from "../../criteria";
-
 /** Validates the criterium property to make sure the criterium exists in the RGAA. */
+// TODO: improve this to validate all references (not only RGAA 4), and then use it
 export function IsRgaaCriterium(validationOptions?: ValidationOptions) {
   return function (
     object: Pick<UpdateResultsItem, "topic" | "criterium">,
@@ -37,7 +35,7 @@ export function IsRgaaCriterium(validationOptions?: ValidationOptions) {
       validator: {
         validate(value: any, args: ValidationArguments) {
           const { topic } = args.object as UpdateResultsItem;
-          return !!CRITERIA.find(
+          return !!getAllCriterionIds("RGAA_4").find(
             (criterium) =>
               criterium.criterium === value && criterium.topic === topic
           );
@@ -53,15 +51,15 @@ class UpdateResultsItem {
   /**
    * @example 123
    */
-  @IsNumber()
+  @IsInt()
+  @IsPositive()
   pageId: number;
 
   /**
    * @example 3
    */
   @IsInt()
-  @Min(1)
-  @Max(13)
+  @IsPositive()
   topic: number;
 
   /**
@@ -69,10 +67,6 @@ class UpdateResultsItem {
    */
   @IsInt()
   @IsPositive()
-  @IsRgaaCriterium({
-    message:
-      "topic and criterium numbers must be a valid RGAA criterium combination"
-  })
   criterium: number;
 
   // DATA

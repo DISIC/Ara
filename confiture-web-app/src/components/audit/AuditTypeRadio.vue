@@ -1,9 +1,8 @@
 <script setup lang="ts">
+import { formatRgaaVersion, getCriteriaCount } from "guidelines";
 import { computed, ref, useId } from "vue";
-
 import CodingIcon from "../../assets/dsfr-custom-icons/coding.svg";
 import { AuditReference, AuditType } from "../../types";
-import { getCriteriaCount, formatRgaaVersion } from "../../utils";
 import DsfrArtwork from "../ui/DsfrArtwork.vue";
 
 const props = defineProps<{
@@ -83,7 +82,7 @@ const isChecked = computed(() => props.value === props.modelValue);
       </div>
       <div class="fr-pl-4w">
         <p class="fr-mb-1v fr-text--medium">{{ label.replace("RGAA", formatRgaaVersion(auditReference)) }}</p>
-        <p class="fr-text--xs fr-hint-text fr-mb-3w">{{ getCriteriaCount(value, auditReference) }} critères</p>
+        <p class="fr-text--xs fr-hint-text fr-mb-3w">{{ getCriteriaCount(auditReference, value) }} critères</p>
 
         <ul class="fr-m-0 fr-mb-2w fr-p-0">
           <li

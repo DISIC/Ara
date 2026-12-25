@@ -71,7 +71,7 @@ describe("Audit", () => {
 
     // Check user is redirect to audit generation page
     cy.get("h1").contains(auditJson.procedureName);
-    cy.contains("Web - 106 critères - RGAA 4");
+    cy.contains("Web · Complet · RGAA 4");
   });
 
   it("User can create an RGAA 5 audit", () => {
@@ -138,7 +138,7 @@ describe("Audit", () => {
 
     // Check user is redirect to audit generation page
     cy.get("h1").contains(auditJson.procedureName);
-    cy.contains("Web - 142 critères - RGAA 5");
+    cy.contains("Web · Complet · RGAA 5");
   });
 
   it("User can create an audit with prefilled NA topics", () => {
@@ -158,7 +158,7 @@ describe("Audit", () => {
     // Navigate to new audit page
     cy.contains("a", "Je réalise un audit").click();
 
-    // Choose RGAA 5 Web audit
+    // Choose RGAA 4 audit
     cy.get("[data-cy='audit-reference-RGAA_4']").check({ force: true });
     cy.contains("button", "Étape suivante").click();
 

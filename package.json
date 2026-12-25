@@ -2,7 +2,8 @@
   "private": true,
   "workspaces": [
     "confiture-rest-api",
-    "confiture-web-app"
+    "confiture-web-app",
+    "guidelines"
   ],
   "resolutions": {
     "prosemirror-view": "^1.41.5",
@@ -38,7 +39,8 @@
     "tests:run": "yarn cypress run",
     "tests:show-all-ts-errors": "tsc --project cypress/tsconfig.json --noEmit",
     "build": "bash scripts/build.sh",
-    "copytypes": "yarn workspace confiture-rest-api run generate-api-types && cp ./confiture-rest-api/confiture-api.ts ./confiture-web-app/src/types",
+    "copytypes": "yarn workspace confiture-rest-api run generate-api-types && cp ./confiture-rest-api/confiture-api.ts ./confiture-web-app/src/types && cp ./confiture-rest-api/confiture-api.ts ./guidelines/src/types/confiture-api.d.ts",
+    "generate:rgaa": "yarn workspace guidelines run build-rgaa-files",
     "prepare": "yarn simple-git-hooks",
     "dev:back": "yarn workspace confiture-rest-api run start:dev",
     "dev:front": "yarn workspace confiture-web-app run dev",

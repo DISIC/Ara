@@ -65,6 +65,7 @@ const improvementsCount = computed(() => {
         >
           <template v-for="(improvement, j) in topic.improvements" :key="j">
             <ReportImprovementCriterium
+              :report="report.data"
               :topic="topic.number"
               :criterium="improvement.criterium"
               :comment="improvement.comment!"
@@ -107,6 +108,7 @@ const improvementsCount = computed(() => {
         >
           <template v-for="(improvement, k) in topic.improvements" :key="k">
             <ReportImprovementCriterium
+              :report="report.data"
               :topic="topic.number"
               :criterium="improvement.criterium"
               :comment="improvement.comment!"

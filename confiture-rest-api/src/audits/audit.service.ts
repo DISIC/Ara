@@ -1,21 +1,19 @@
 import { Injectable } from "@nestjs/common";
 import { PrismaPromise } from "@prisma/client/runtime/client";
+import { getAuditCriterionIds, getRgaaTopics, getTopicNumber } from "guidelines";
 import _, { intersectionBy, isEqual, omit, orderBy, partition, pick, setWith, sortBy, uniqBy } from "lodash";
 import { nanoid } from "nanoid";
 import sharp from "sharp";
 import { AuthService } from "../auth/auth.service";
 import {
   Audit,
-  AuditType,
   CriterionResult,
   CriterionResultStatus,
   CriterionResultUserImpact,
   Prisma
 } from "../generated/prisma/client";
 import { PrismaService } from "../prisma.service";
-import * as RGAA from "../rgaa.json";
 import { slugify } from "../utils";
-import { CRITERIA_BY_AUDIT_TYPE } from "./criteria";
 import { AuditListingItemDto } from "./dto/audit-listing-item.dto";
 import { AuditReportDto } from "./dto/audit-report.dto";
 import { AuditDto } from "./dto/entities/audit.dto";
@@ -166,8 +164,7 @@ export class AuditService {
       ...(data.pageElements.authentication ? [] : [16]),
       ...(data.pageElements.communication ? [] : [17])
     ];
-
-    const criteria = CRITERIA_BY_AUDIT_TYPE[newAudit.auditType].filter(
+    const criteria = getAuditCriterionIds(newAudit).filter(
       ({ topic }) => topicNumbers.includes(topic)
     );
 
@@ -283,7 +280,7 @@ export class AuditService {
     // We do not create every empty criterion result rows in the db when creating pages.
     // Instead we return the results in the database and fill missing criteria with placeholder data.
     return [audit.transverseElementsPage, ...pages].flatMap((page) =>
-      this.getResultsWithPlaceholders(page.id, audit.auditType, existingResults)
+      this.getResultsWithPlaceholders(page.id, audit, existingResults)
     );
   }
 
@@ -297,8 +294,8 @@ export class AuditService {
    * [r1, r2, r4] -> [r1, r2, r3 (filler), r4, r5 (filler), ..., r106 (filler)]
    * ```
    */
-  private getResultsWithPlaceholders(pageId: number, auditType: AuditType, existingResults: CriterionResultDto[]): CriterionResultDto[] {
-    return CRITERIA_BY_AUDIT_TYPE[auditType].map((criterion) => {
+  private getResultsWithPlaceholders(pageId: number, auditTypeAndReference: Pick<Audit, "auditType" | "auditReference">, existingResults: CriterionResultDto[]): CriterionResultDto[] {
+    return getAuditCriterionIds(auditTypeAndReference).map((criterion) => {
       const existingResult = existingResults.find(
         (result) =>
           result.pageId === pageId &&
@@ -332,7 +329,7 @@ export class AuditService {
       // fetch audit type
       this.prisma.audit.findUnique({
         where: { editUniqueId: uniqueId },
-        select: { auditType: true }
+        select: { auditType: true, auditReference: true }
       }),
       // fetch page with associated results
       this.prisma.auditedPage.findFirst({
@@ -392,7 +389,7 @@ export class AuditService {
     }
 
     // add placeholder results
-    page.results = this.getResultsWithPlaceholders(page.id, audit.auditType, page.results);
+    page.results = this.getResultsWithPlaceholders(page.id, audit, page.results);
 
     return page;
   }
@@ -1174,7 +1171,7 @@ export class AuditService {
 
     const results = await this.getAuditResults(audit);
 
-    const totalCriteriaCount = CRITERIA_BY_AUDIT_TYPE[audit.auditType].length;
+    const totalCriteriaCount = getAuditCriterionIds(audit).length;
 
     const {
       compliantCriteria,
@@ -1325,27 +1322,27 @@ export class AuditService {
           percentage: (notCompliantCriteria.length / totalCriteriaCount) * 100
         }
       },
-
-      topicDistributions: RGAA.topics
+      topicDistributions: getRgaaTopics(audit.auditReference)
         .map((t) => {
-          const total = CRITERIA_BY_AUDIT_TYPE[audit.auditType].filter(
-            (c) => c.topic === t.number
+          const topicNumber = getTopicNumber(t);
+          const total = getAuditCriterionIds(audit).filter(
+            (c) => c.topic === topicNumber
           ).length;
 
           const compliantRaw = compliantCriteria.filter(
-            (c) => c[0].topic === t.number
+            (c) => c[0].topic === topicNumber
           ).length;
 
           const notApplicableRaw = notApplicableCriteria.filter(
-            (c) => c[0].topic === t.number
+            (c) => c[0].topic === topicNumber
           ).length;
 
           const notCompliantRaw = notCompliantCriteria.filter(
-            (c) => c[0].topic === t.number
+            (c) => c[0].topic === topicNumber
           ).length;
 
           return {
-            name: t.topic,
+            name: t.title,
             compliant: {
               raw: compliantRaw,
               percentage: (compliantRaw / total) * 100
@@ -1389,14 +1386,14 @@ export class AuditService {
     return report;
   }
 
-  private getAuditResults(audit: Pick<Audit, "editUniqueId" | "auditType" | "transverseElementsPageId">) {
+  private getAuditResults(audit: Pick<Audit, "editUniqueId" | "auditType" | "auditReference" | "transverseElementsPageId">) {
     return Promise.all([
       this.prisma.criterionResult.findMany({
         where: {
           page: {
             auditUniqueId: audit.editUniqueId
           },
-          OR: CRITERIA_BY_AUDIT_TYPE[audit.auditType]
+          OR: getAuditCriterionIds(audit)
         },
         include: {
           exampleImages: true,
@@ -1406,7 +1403,7 @@ export class AuditService {
       this.prisma.criterionResult.findMany({
         where: {
           pageId: audit.transverseElementsPageId,
-          OR: CRITERIA_BY_AUDIT_TYPE[audit.auditType]
+          OR: getAuditCriterionIds(audit)
         },
         include: {
           exampleImages: true,
@@ -1503,12 +1500,12 @@ export class AuditService {
         status: {
           not: CriterionResultStatus.NOT_TESTED
         },
-        OR: CRITERIA_BY_AUDIT_TYPE[audit.auditType]
+        OR: getAuditCriterionIds(audit)
       }
     });
 
     const expectedCount =
-      CRITERIA_BY_AUDIT_TYPE[audit.auditType].length * audit.pages.length;
+      getAuditCriterionIds(audit).length * audit.pages.length;
 
     return testedCount === expectedCount;
   }
@@ -1861,7 +1858,7 @@ export class AuditService {
 
       const pagesResults = a.pages.flatMap((p) => p.results);
       const actualResults = pagesResults.filter((r) =>
-        CRITERIA_BY_AUDIT_TYPE[a.auditType].find(
+        getAuditCriterionIds(a).find(
           (e) => e.topic === r.topic && e.criterium === r.criterium
         )
       );
@@ -1869,7 +1866,7 @@ export class AuditService {
         actualResults.filter(
           (r) => r.status !== CriterionResultStatus.NOT_TESTED
         ).length /
-        (CRITERIA_BY_AUDIT_TYPE[a.auditType].length * a.pages.length);
+        (getAuditCriterionIds(a).length * a.pages.length);
 
       let complianceLevel = null;
 
@@ -1888,7 +1885,7 @@ export class AuditService {
           return acc;
         }, {});
 
-        const results2 = CRITERIA_BY_AUDIT_TYPE[a.auditType].map(
+        const results2 = getAuditCriterionIds(a).map(
           (c) => resultsGroupedById[`${c.topic}.${c.criterium}`] ?? null
         );
 
@@ -1930,7 +1927,7 @@ export class AuditService {
 
       const auditIsComplete =
         actualResults.length ===
-          CRITERIA_BY_AUDIT_TYPE[a.auditType].length * a.pages.length &&
+          getAuditCriterionIds(a).length * a.pages.length &&
         actualResults.every((r) => r.status !== "NOT_TESTED");
 
       return {

@@ -5,10 +5,11 @@ echo "🚧 BUILDING… Generating API types"
 yarn copytypes
 
 echo "🚧 BUILDING… Generating RGAA files"
-yarn workspace confiture-web-app run generate:rgaa
+yarn generate:rgaa
 
 echo "🚧 BUILDING… Building client app"
 yarn workspace confiture-web-app run build
+
 echo "🚧 BUILDING… Building backend app"
 yarn workspace confiture-rest-api run build
 

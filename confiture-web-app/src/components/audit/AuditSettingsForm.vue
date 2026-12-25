@@ -1,13 +1,13 @@
 <script lang="ts" setup>
+import { formatAuditType, formatRgaaVersion, getAuditReference } from "guidelines";
 import { computed, nextTick, ref, toRaw, watch } from "vue";
 import { useRoute } from "vue-router";
-
 import { usePreviousRoute } from "../../composables/usePreviousRoute";
 import { EMAIL, REQUIRED } from "../../composables/validation";
 import router from "../../router";
 import { useAccountStore } from "../../store/account";
 import { Audit, AuditPage, AuditReference, AuditType, UpdateAuditRequestData } from "../../types";
-import { formatEmail, getAuditReference, formatAuditType, formatRgaaVersion } from "../../utils";
+import { formatEmail } from "../../utils";
 import BackLink from "../ui/BackLink.vue";
 import DsfrField from "../ui/DsfrField.vue";
 import TopLink from "../ui/TopLink.vue";

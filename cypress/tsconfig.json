@@ -9,10 +9,16 @@
     "sourceMap": true,
     "resolveJsonModule": true,
     "isolatedModules": true,
-    "esModuleInterop": true,
     "lib": ["esnext", "dom"],
     "types": ["cypress", "cypress-axe", "node"],
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true
   },
-  "include": ["**/*.ts", "../confiture-web-app/**/*"]
+  "include": [
+    "**/*.ts",
+    "../confiture-web-app/src/types",
+    "../confiture-web-app/src/enums",
+    "../confiture-web-app/src/utils"
+  ]
 }

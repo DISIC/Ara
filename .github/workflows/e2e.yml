@@ -57,11 +57,11 @@ jobs:
       - name: Install dependencies
         run: corepack enable && yarn install --immutable
 
+      - name: Generate RGAA files
+        run: echo "--- Generate RGAA JSON files ---" && yarn generate:rgaa
+
       - name: Generate prisma client and API types
         run: yarn copytypes
-
-      - name: Generate RGAA files
-        run: yarn workspace confiture-web-app run generate:rgaa
 
       - name: Apply migrations
         run: yarn workspace confiture-rest-api run migrate:prod

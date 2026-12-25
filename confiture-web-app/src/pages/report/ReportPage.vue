@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import { getAuditReferenceTitle } from "guidelines";
 import { computed, ref, watch } from "vue";
 import { useRouter } from "vue-router";
-
 import AraTabs from "../../components/audit/AraTabs.vue";
 import PageMeta from "../../components/PageMeta";
 import OnboardingModal from "../../components/report/OnboardingModal.vue";
@@ -13,9 +13,9 @@ import CopyButton from "../../components/ui/CopyButton.vue";
 import Dropdown from "../../components/ui/Dropdown.vue";
 import TopLink from "../../components/ui/TopLink.vue";
 import { useWrappedFetch } from "../../composables/useWrappedFetch";
-import { REFERENTIAL, StaticTabLabel } from "../../enums";
+import { StaticTabLabel } from "../../enums";
 import { useReportStore } from "../../store";
-import { AuditStatus, CriteriumResultStatus, TabData, AuditReference } from "../../types";
+import { AuditStatus, CriteriumResultStatus, TabData } from "../../types";
 import {
   formatBytes,
   formatDate,
@@ -236,8 +236,7 @@ watch(
         <strong>{{ report.data.criteriaCount.total }} critères</strong>
       </p>
       <p class="fr-mb-1v">
-        Référentiel&nbsp;: <strong>{{ report.data.auditReference === AuditReference.RGAA_4 ? REFERENTIAL.RGAA_4 :
-          REFERENTIAL.RGAA_5 }}</strong>
+        Référentiel&nbsp;: <strong>{{ getAuditReferenceTitle(report.data.auditReference) }}</strong>
       </p>
       <p v-if="report.data.context.auditorName" class="fr-mb-1v">
         Auditeur ou auditrice&nbsp;:

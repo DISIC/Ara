@@ -15,7 +15,7 @@ Installer les dépendances&nbsp;:
 yarn install
 ```
 
-Générer les fichiers requis du RGAA (critères et tests et méthodologies)&nbsp;:
+Générer les fichiers requis du RGAA (critères, tests et méthodologies)&nbsp;:
 
 ```sh
 yarn generate:rgaa
